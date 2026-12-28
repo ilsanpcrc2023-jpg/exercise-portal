@@ -24,6 +24,7 @@ a{color:var(--navy)}
 @media (max-width:640px){.wrap{padding:0 16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="community.css">
 </head>
 <body>
 
@@ -138,6 +139,7 @@ a{color:var(--navy)}
 <nav class="wrap tabs" role="tablist" aria-label="화면 고르기">
   <button type="button" role="tab" id="tab-find" aria-selected="true" aria-controls="panel-find">자료 찾기</button>
   <button type="button" role="tab" id="tab-beg" aria-selected="false" aria-controls="panel-beg">운동 초보자용</button>
+  <button type="button" role="tab" id="tab-cm" aria-selected="false" aria-controls="panel-cm" hidden>커뮤니티</button>
 </nav>
 
 <style>
@@ -324,6 +326,9 @@ main.wrap{padding-bottom:80px}
 </div>
 <section class="wrap" id="panel-beg" role="tabpanel" aria-labelledby="tab-beg" hidden>
   <div class="beg" id="beg"></div>
+</section>
+<section class="wrap" id="panel-cm" role="tabpanel" aria-labelledby="tab-cm" hidden>
+  <div class="cm" id="cm"></div>
 </section>
 <footer><div class="wrap">
   <p style="margin:0 0 6px"><b>운동 중 가슴이 아프거나 심하게 어지러우면 바로 멈추고 의료진과 상의하세요.</b></p>
@@ -757,12 +762,15 @@ renderShorts();
    답한 내용은 이 화면 안에서만 쓰고 어디에도 저장하지 않는다. */
 var TAB="find";
 function setTab(t){
-  TAB=t==="beg"?"beg":"find";
-  $("panel-find").hidden=TAB!=="find";$("panel-beg").hidden=TAB!=="beg";
+  TAB=t==="beg"?"beg":(t==="cm"&&!$("tab-cm").hidden)?"cm":"find";
+  $("panel-find").hidden=TAB!=="find";$("panel-beg").hidden=TAB!=="beg";$("panel-cm").hidden=TAB!=="cm";
   $("tab-find").setAttribute("aria-selected",TAB==="find"?"true":"false");
   $("tab-beg").setAttribute("aria-selected",TAB==="beg"?"true":"false");
+  $("tab-cm").setAttribute("aria-selected",TAB==="cm"?"true":"false");
   if(TAB==="find")balance();
+  if(TAB==="cm"&&window.cmStart)window.cmStart();
 }
+$("tab-cm").addEventListener("click",function(){setTab("cm")});
 $("tab-find").addEventListener("click",function(){setTab("find")});
 $("tab-beg").addEventListener("click",function(){setTab("beg")});
 
@@ -1079,5 +1087,6 @@ if(hot){try{hot.snapshot(function(){return{F:F,ask:$("ask-input").value,tab:TAB}
 /* 내보내기에는 지금 걸러 둔 화면과 상관없이 전체 자료와 주소가 들어가게 한다 */
 addEventListener("claude:export",function(e){try{e.detail.setRows("#cats",ITEMS.map(function(it){return{"분류":catName(it.cat),"구분":it.sub,"제목":it.t,"설명":it.d,"대상":it.aud==="s"?"종사자":"환자·보호자, 종사자","건강 상태":it.cond.join(", "),"자료 형태":it.type,"주소":it.url||STATE_LABEL[it.st]}}))}catch(_){}});
 </script>
+<script src="community.js"></script>
 </body>
 </html>

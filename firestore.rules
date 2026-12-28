@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function authed() { return request.auth != null; }
+    function myCode() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data.code; }
+    function codeDoc(c) { return get(/databases/$(db)/documents/codes/$(c)).data; }
+    function mine() { return codeDoc(myCode()); }
+    // 참여자: 코드에 지금 이 기기가 묶여 있고, 코드가 막혀 있지 않은 사람
+    function isMember() {
+      return authed()
+        && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+        && mine().uid == request.auth.uid
+        && mine().get('disabled', false) != true;
+    }
+    function isAdmin() { return isMember() && mine().get('role', 'member') == 'admin'; }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    // 참여 코드: 코드를 아는 사람만 그 한 장을 읽을 수 있다(목록은 관리자만)
+    match /codes/{code} {
+      allow get: if authed();
+      allow list, create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (authed() && resource.data.get('disabled', false) != true
+            && onlyChanges(['uid', 'deco'])
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.get('deco', '').size() <= 40);
+    }
+    // 이 기기가 어느 코드로 들어왔는지
+    match /users/{uid} {
+      allow get, delete: if authed() && request.auth.uid == uid;
+      allow create, update: if authed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code'])
+        && codeDoc(request.resource.data.code).uid == uid;
+    }
+    match /posts/{id} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.mid == mine().mid
+        && request.resource.data.name == mine().name
+        && request.resource.data.type in ['talk', 'cert', 'notice']
+        && (request.resource.data.type != 'notice' || isAdmin())
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && (request.resource.data.hasPhoto == false || request.resource.data.type == 'cert');
+      allow update: if isAdmin() || (isMember() && onlyChanges(['likes', 'nc', 'reported']));
+      allow delete: if isAdmin() || (isMember() && resource.data.mid == mine().mid);
+
+      match /comments/{cid} {
+        allow read: if isMember();
+        allow create: if isMember()
+          && request.resource.data.mid == mine().mid
+          && request.resource.data.name == mine().name
+          && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
+        allow delete: if isAdmin() || (isMember() && resource.data.mid == mine().mid);
+      }
+    }
+    // 운동 인증 사진(줄인 그림)
+    match /photos/{id} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.mid == mine().mid
+        && request.resource.data.data is string && request.resource.data.data.size() <= 400000;
+      allow delete: if isAdmin() || (isMember() && resource.data.mid == mine().mid);
+    }
+  }
+}
