@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>일차의료개발센터 운동 자료실</title>
-<meta name="claude:search" content="일차의료개발센터 운동 자료실 시안입니다. 일기동 운동 영상, 질환별 운동 안내와 교육 슬라이드, 운동 교재, 운동 상식 숏츠, 공공기관 운동 자료를 카드로 모은 자료 모음 페이지입니다. 건강 상태, 운동 자세, 준비물, 자료 형태로 거르거나 도우미에게 상황을 적어 맞는 자료를 찾고, 열기 버튼으로 센터 홈페이지나 유튜브의 해당 자료를 엽니다. 밝은 바탕에 파란색과 주황색을 쓴 카드형 화면이며 운동 홈페이지, 운동 자료 포털, 링크 모음이라고도 부를 수 있습니다. 도우미에게 센터 전화번호와 위치를 물으면 안내 카드가 나오고, 같은 내용이 화면 맨 아래에도 있습니다. '운동 초보자용' 탭에서는 사전 체크(ACSM 운동 전 선별, K-FRAIL, SARC-F, 낙상 질문, 통증 점수)에 답하면 질환과 몸 상태에 맞는 운동 종류·빈도·시간·강도를 안내합니다. 첫 화면 위쪽에는 운동 상식 숏츠를 옆으로 넘겨 보는 줄이 있습니다.">
+<meta name="claude:search" content="일차의료개발센터 운동 자료실입니다. 일기동 운동 영상, 질환별 운동 안내와 교육 슬라이드, 운동 교재, 운동 상식 숏츠, 공공기관 운동 자료를 카드로 모은 자료 모음 페이지입니다. 건강 상태, 운동 자세, 준비물, 자료 형태로 거르거나 도우미에게 상황을 적어 맞는 자료를 찾고, 열기 버튼으로 센터 홈페이지나 유튜브의 해당 자료를 엽니다. 밝은 바탕에 파란색과 주황색을 쓴 카드형 화면이며 운동 홈페이지, 운동 자료 포털, 링크 모음이라고도 부를 수 있습니다. 도우미에게 센터 전화번호와 위치를 물으면 안내 카드가 나오고, 같은 내용이 화면 맨 아래에도 있습니다. '운동 초보자용' 탭에서는 사전 체크(ACSM 운동 전 선별, K-FRAIL, SARC-F, 낙상 질문, 통증 점수)에 답하면 질환과 몸 상태에 맞는 운동 종류·빈도·시간·강도를 안내합니다. 첫 화면 위쪽에는 운동 상식 숏츠를 옆으로 넘겨 보는 줄이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -60,7 +60,7 @@ a{color:var(--navy)}
   <div class="herotext">
     <h1>내 몸에 맞는 운동,<br><span>여기서 찾으세요</span></h1>
     <p>센터가 만들고 골라 둔 운동 영상, 교재, 교육자료를 한곳에 모았습니다. 건강 상태를 고르거나 도우미에게 물어보세요.</p>
-    <div class="draft"><b>시안입니다.</b> <b>열기</b>를 누르면 센터 홈페이지나 유튜브의 해당 자료가 바로 열립니다. 아직 열 수 없는 자료는 맨 아래 <b>준비하고 있는 자료</b>에 따로 모았습니다.</div>
+    <div class="draft"><b>열기</b>를 누르면 센터 홈페이지나 유튜브의 해당 자료가 바로 열립니다. 아직 열 수 없는 자료는 맨 아래 <b>준비하고 있는 자료</b>에 따로 모았습니다.</div>
   </div>
   <!-- QR 주소: https://undong.primarycare.kr -->
   <aside class="qr" aria-labelledby="qr-h">
@@ -957,7 +957,7 @@ function begRender(){
     box.appendChild(mk("ul",{"class":"plain"},[mk("li",{text:"먼저 운동을 시작해도 안전한지 확인합니다."}),mk("li",{text:"노쇠, 근감소, 낙상 위험, 통증을 검증된 설문으로 살펴봅니다."}),mk("li",{text:"결과는 일반적인 운동 안내이며, 진료를 대신하지 않습니다."}),mk("li",{text:"답하신 내용은 이 화면 안에서만 쓰이고 저장되지 않습니다."})]));
     var nav=mk("div",{"class":"bnav"}),go=mk("button",{type:"button","class":"btn",id:"beg-next",text:"시작하기"});
     go.addEventListener("click",function(){begGo(1)});nav.appendChild(go);box.appendChild(nav);
-    box.appendChild(mk("p",{"class":"bfine",text:"이 화면은 시안입니다. 센터에서 검토하면서 문구와 기준이 바뀔 수 있습니다."}));return;
+    return;
   }
   if(BG.step===1){
     begHead(box,"안전 확인 ①","ACSM 운동 전 선별","운동을 시작해도 안전한지 먼저 확인합니다.");
@@ -1056,8 +1056,7 @@ var BEG_SRC=[
  {t:"통증: 숫자통증척도(NRS, 0~10점)."},
  {t:"운동량 기준: 질병관리청 국가건강정보포털과 보건복지부 '한국인을 위한 신체활동 지침서'.",links:[["노인 운동",KDCA+"6758"],["운동",KDCA+"5293"],["고혈압",KDCA+"5303"],["당뇨병",KDCA+"6966"],["이상지질혈증",KDCA+"6715"],["비만",KDCA+"6694"],["골관절염",KDCA+"1988"],["요통",KDCA+"3796"]]},
  {t:"몸 상태 결과(노쇠·근감소·낙상·통증)를 운동 안내로 옮기는 부분은 센터 운동처방사의 실무 기준이며, 검증된 판정 공식은 아닙니다."},
- {t:"PAR-Q+는 문항을 고치거나 일부만 쓸 수 없는 설문이라 이 화면에는 넣지 않았습니다. 필요하면 공식 양식(eparmedx.com)을 함께 쓰세요."},
- {t:"이 화면은 시안입니다. 설문 문구는 공식 한국어판과 대조해 확정할 예정입니다."}];
+ {t:"PAR-Q+는 문항을 고치거나 일부만 쓸 수 없는 설문이라 이 화면에는 넣지 않았습니다. 필요하면 공식 양식(eparmedx.com)을 함께 쓰세요."}];
 begRender();
 
 function applyState(d){
