@@ -187,10 +187,16 @@ function addLocal(id,p){
 function start(){
   if(started){if(ME&&VIEW.mode==="list"&&SUB!=="admin"&&Date.now()-L[SUB].at>STALE)loadTab(SUB,true).then(function(){fillRows()}).catch(fail);return}
   started=true;root.textContent="";root.appendChild(el("p",{"class":"cm-wait",text:"커뮤니티를 여는 중입니다…"}));
-  DB.init().then(function(m){ME=m;headState(!!m,true);if(ME)return reload().then(draw);draw()}).catch(function(e){
+  var y=null;setTimeout(function(){y=window.scrollY},80); /* 입구를 누른 직후의 화면 자리 */
+  DB.init().then(function(m){ME=m;headState(!!m,true);if(ME)return reload().then(draw);draw()}).then(function(){
+    /* 처음 열 때는 내용이 아직 없어서 화면이 커뮤니티 자리까지 다 내려가지 못한다.
+       내용이 그려진 뒤, 그 사이에 다른 데로 움직이지 않았으면 한 번 더 맞춘다 */
+    if(y===null||Math.abs(window.scrollY-y)<60)toPanel();
+  }).catch(function(e){
     started=false;root.textContent="";root.appendChild(el("p",{"class":"cm-msg bad",text:e&&e.code==="permission-denied"?"지금은 커뮤니티를 열 수 없습니다. 센터("+C.tel+")로 문의해 주세요.":"커뮤니티에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요."}));console.error(e)});
 }
 function draw(){root.textContent="";if(!ME)drawJoin();else drawHome()}
+function toPanel(){var p=document.getElementById("panel-cm");if(p&&!p.hidden)p.scrollIntoView({block:"start"})}
 
 /* ---------- 화면 옮겨 다니기(휴대폰 뒤로 가기 단추도 목록으로 돌아오게) ---------- */
 function topOfMain(){var m=document.getElementById("cm-main");if(m)m.scrollIntoView({block:"start"})}
@@ -237,7 +243,7 @@ function drawJoin(){
     if(c.length<6){say("참여 코드를 적어 주세요.",true);code.focus();return}
     if(!agree.checked){say("아래 안내를 읽고 동의에 표시해 주세요.",true);agree.focus();return}
     go.disabled=true;say("확인하는 중입니다…");
-    DB.join(c).then(function(m){ME=m;MSG=null;headState(true,true);SUB="notice";VIEW={mode:"list"};L=fresh();REP=[];return reload().then(draw)}).catch(function(e){
+    DB.join(c).then(function(m){ME=m;MSG=null;headState(true,true);SUB="notice";VIEW={mode:"list"};L=fresh();REP=[];return reload().then(function(){draw();toPanel()})}).catch(function(e){
       go.disabled=false;var k=e&&e.message;
       say(k==="nocode"?"없는 참여 코드입니다. 글자를 다시 확인해 주세요.":k==="disabled"?"지금은 쓸 수 없는 코드입니다. 센터에 문의해 주세요.":"연결하지 못했습니다. 잠시 뒤 다시 해 보세요.",true);
       if(k!=="nocode"&&k!=="disabled")console.error(e);
