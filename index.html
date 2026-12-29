@@ -24,7 +24,7 @@ a{color:var(--navy)}
 @media (max-width:640px){.wrap{padding:0 16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="community.css">
+<link rel="stylesheet" href="community.css?v=1229c">
 </head>
 <body>
 
@@ -55,6 +55,7 @@ a{color:var(--navy)}
 </style>
 <div class="top"><div class="wrap">
   <div class="brand"><b>국민건강보험 일산병원</b> <span>일차의료개발센터</span></div>
+  <button type="button" id="cm-open" class="cm-open" aria-pressed="false" aria-controls="panel-cm" hidden><svg class="cm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8z"/><path d="M4.5 20c1.3-3.2 4-5 7.5-5s6.2 1.8 7.5 5"/></svg><span class="cm-open-t">로그인 및 커뮤니티</span></button>
   <div class="fs" aria-label="글자 크기"><span>글자 크기</span><button type="button" id="fs-down" aria-label="글자 작게">가−</button><button type="button" id="fs-up" aria-label="글자 크게">가+</button></div>
 </div></div>
 <header class="hero"><div class="wrap herorow">
@@ -71,7 +72,7 @@ a{color:var(--navy)}
   </aside>
 </div></header>
 <style>
-/* 화면 고르기: 자료 찾기 / 운동 처방 검사 (커뮤니티는 오른쪽 세로 탭) */
+/* 화면 고르기: 자료 찾기 / 운동 처방 검사 (커뮤니티는 머리줄 버튼과 오른쪽 세로 탭으로 들어간다) */
 .tabs{display:flex;gap:10px;margin-bottom:28px}
 .tabs button{flex:1 1 0;max-width:340px;min-width:0;padding:15px 10px;border-radius:14px;border:2px solid var(--navy);background:var(--surface);color:var(--navy);font-weight:700;font-size:1.1rem;cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--navy);color:var(--surface)}
@@ -766,11 +767,12 @@ function setTab(t){
   $("panel-find").hidden=TAB!=="find";$("panel-beg").hidden=TAB!=="beg";$("panel-cm").hidden=TAB!=="cm";
   $("tab-find").setAttribute("aria-selected",TAB==="find"?"true":"false");
   $("tab-beg").setAttribute("aria-selected",TAB==="beg"?"true":"false");
-  $("tab-cm").setAttribute("aria-pressed",TAB==="cm"?"true":"false");
+  $("tab-cm").setAttribute("aria-pressed",TAB==="cm"?"true":"false");$("cm-open").setAttribute("aria-pressed",TAB==="cm"?"true":"false");
   if(TAB==="find")balance();
   if(TAB==="cm"&&window.cmStart)window.cmStart();
 }
-$("tab-cm").addEventListener("click",function(){setTab("cm");$("panel-cm").scrollIntoView({block:"start"})});
+/* 커뮤니티 입구는 둘: 머리줄의 '로그인 및 커뮤니티' 버튼과 오른쪽 세로 탭 */
+[$("tab-cm"),$("cm-open")].forEach(function(b){b.addEventListener("click",function(){setTab("cm");$("panel-cm").scrollIntoView({block:"start"})})});
 $("tab-find").addEventListener("click",function(){setTab("find")});
 $("tab-beg").addEventListener("click",function(){setTab("beg")});
 
@@ -1087,6 +1089,7 @@ if(hot){try{hot.snapshot(function(){return{F:F,ask:$("ask-input").value,tab:TAB}
 /* 내보내기에는 지금 걸러 둔 화면과 상관없이 전체 자료와 주소가 들어가게 한다 */
 addEventListener("claude:export",function(e){try{e.detail.setRows("#cats",ITEMS.map(function(it){return{"분류":catName(it.cat),"구분":it.sub,"제목":it.t,"설명":it.d,"대상":it.aud==="s"?"종사자":"환자·보호자, 종사자","건강 상태":it.cond.join(", "),"자료 형태":it.type,"주소":it.url||STATE_LABEL[it.st]}}))}catch(_){}});
 </script>
-<script src="community.js"></script>
+<script src="words.js?v=1229c"></script>
+<script src="community.js?v=1229c"></script>
 </body>
 </html>

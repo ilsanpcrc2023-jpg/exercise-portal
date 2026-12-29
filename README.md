@@ -4,3 +4,6 @@
 
 - `index.html` 화면 전체 (자료 목록도 이 파일 안에 있습니다)
 - `thumbs/` 숏츠 썸네일
+- `community.js`, `community.css` 커뮤니티 화면 (참여 코드로 들어오는 게시판, 운동 인증)
+- `words.js` 커뮤니티에 올릴 수 없는 거친 말 거르기
+- `firestore.rules` 커뮤니티 저장소(Firebase) 보안 규칙
