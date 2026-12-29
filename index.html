@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>일차의료개발센터 운동 자료실</title>
-<meta name="claude:search" content="일차의료개발센터 운동 자료실입니다. 일기동 운동 영상, 질환별 운동 안내와 교육 슬라이드, 운동 교재, 운동 상식 숏츠, 공공기관 운동 자료를 카드로 모은 자료 모음 페이지입니다. 건강 상태, 운동 자세, 준비물, 자료 형태로 거르거나 도우미에게 상황을 적어 맞는 자료를 찾고, 열기 버튼으로 센터 홈페이지나 유튜브의 해당 자료를 엽니다. 밝은 바탕에 파란색과 주황색을 쓴 카드형 화면이며 운동 홈페이지, 운동 자료 포털, 링크 모음이라고도 부를 수 있습니다. 도우미에게 센터 전화번호와 위치를 물으면 안내 카드가 나오고, 같은 내용이 화면 맨 아래에도 있습니다. '운동처방검사' 탭에서는 사전 체크(ACSM 운동 전 선별, K-FRAIL, SARC-F, 낙상 질문, 통증 점수)에 답하면 질환과 몸 상태에 맞는 운동 종류·빈도·시간·강도를 안내합니다. 첫 화면 위쪽에는 운동 상식 숏츠를 옆으로 넘겨 보는 줄이 있습니다.">
+<meta name="claude:search" content="일차의료개발센터 운동 자료실입니다. 일기동 운동 영상, 질환별 운동 안내와 교육 슬라이드, 운동 교재, 운동 상식 숏츠, 공공기관 운동 자료를 카드로 모은 자료 모음 페이지입니다. 건강 상태, 운동 자세, 준비물, 자료 형태로 거르거나 도우미에게 상황을 적어 맞는 자료를 찾고, 열기 버튼으로 센터 홈페이지나 유튜브의 해당 자료를 엽니다. 밝은 바탕에 파란색과 주황색을 쓴 카드형 화면이며 운동 홈페이지, 운동 자료 포털, 링크 모음이라고도 부를 수 있습니다. 도우미에게 센터 전화번호와 위치를 물으면 안내 카드가 나오고, 같은 내용이 화면 맨 아래에도 있습니다. '운동 처방 검사' 탭에서는 사전 체크(ACSM 운동 전 선별, K-FRAIL, SARC-F, 낙상 질문, 통증 점수)에 답하면 질환과 몸 상태에 맞는 운동 종류·빈도·시간·강도를 안내합니다. 첫 화면 위쪽에는 운동 상식 숏츠를 옆으로 넘겨 보는 줄이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -71,12 +71,12 @@ a{color:var(--navy)}
   </aside>
 </div></header>
 <style>
-/* 화면 고르기: 자료 찾기 / 운동처방검사 */
+/* 화면 고르기: 자료 찾기 / 운동 처방 검사 (커뮤니티는 오른쪽 세로 탭) */
 .tabs{display:flex;gap:10px;margin-bottom:28px}
 .tabs button{flex:1 1 0;max-width:340px;min-width:0;padding:15px 10px;border-radius:14px;border:2px solid var(--navy);background:var(--surface);color:var(--navy);font-weight:700;font-size:1.1rem;cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--navy);color:var(--surface)}
 #panel-find[hidden],#panel-beg[hidden],.bai[hidden]{display:none!important}
-/* 운동처방검사(예전 이름: 운동 초보자용) */
+/* 운동 처방 검사(예전 이름: 운동 초보자용) */
 .beg{background:var(--navy-soft);border:1px solid var(--line);border-radius:20px;padding:34px;margin-bottom:80px}
 .beg h2{font-size:1.3rem;color:var(--navy);margin:0}
 .beg h2:focus{outline:none}
@@ -138,8 +138,7 @@ a{color:var(--navy)}
 </style>
 <nav class="wrap tabs" role="tablist" aria-label="화면 고르기">
   <button type="button" role="tab" id="tab-find" aria-selected="true" aria-controls="panel-find">자료 찾기</button>
-  <button type="button" role="tab" id="tab-beg" aria-selected="false" aria-controls="panel-beg">운동처방검사</button>
-  <button type="button" role="tab" id="tab-cm" aria-selected="false" aria-controls="panel-cm" hidden>커뮤니티</button>
+  <button type="button" role="tab" id="tab-beg" aria-selected="false" aria-controls="panel-beg">운동 처방 검사</button>
 </nav>
 
 <style>
@@ -327,7 +326,8 @@ main.wrap{padding-bottom:80px}
 <section class="wrap" id="panel-beg" role="tabpanel" aria-labelledby="tab-beg" hidden>
   <div class="beg" id="beg"></div>
 </section>
-<section class="wrap" id="panel-cm" role="tabpanel" aria-labelledby="tab-cm" hidden>
+<button type="button" id="tab-cm" class="cm-side" aria-pressed="false" aria-controls="panel-cm" hidden>커뮤니티</button>
+<section class="wrap" id="panel-cm" aria-label="커뮤니티" hidden>
   <div class="cm" id="cm"></div>
 </section>
 <footer><div class="wrap">
@@ -756,7 +756,7 @@ window.addEventListener("resize",shNav);
 if(window.ResizeObserver)new ResizeObserver(shNav).observe($("sh-row"));
 renderShorts();
 
-/* ===== 운동처방검사 탭(예전 이름: 운동 초보자용) =====
+/* ===== 운동 처방 검사 탭(예전 이름: 운동 초보자용) =====
    사전 체크(검증된 설문) → 기준표 → 맞춤 운동 안내.
    운동 종류·빈도·시간·강도는 아래 기준표(begPlan)가 정한다. AI는 연결된 화면에서 그 결과를 풀어 설명만 한다.
    답한 내용은 이 화면 안에서만 쓰고 어디에도 저장하지 않는다. */
@@ -766,11 +766,11 @@ function setTab(t){
   $("panel-find").hidden=TAB!=="find";$("panel-beg").hidden=TAB!=="beg";$("panel-cm").hidden=TAB!=="cm";
   $("tab-find").setAttribute("aria-selected",TAB==="find"?"true":"false");
   $("tab-beg").setAttribute("aria-selected",TAB==="beg"?"true":"false");
-  $("tab-cm").setAttribute("aria-selected",TAB==="cm"?"true":"false");
+  $("tab-cm").setAttribute("aria-pressed",TAB==="cm"?"true":"false");
   if(TAB==="find")balance();
   if(TAB==="cm"&&window.cmStart)window.cmStart();
 }
-$("tab-cm").addEventListener("click",function(){setTab("cm")});
+$("tab-cm").addEventListener("click",function(){setTab("cm");$("panel-cm").scrollIntoView({block:"start"})});
 $("tab-find").addEventListener("click",function(){setTab("find")});
 $("tab-beg").addEventListener("click",function(){setTab("beg")});
 
@@ -961,7 +961,7 @@ function begFoot(box){
 function begRender(){
   var box=$("beg"),A=BG.A;box.textContent="";
   if(BG.step===0){
-    begHead(box,"운동처방검사",null,"운동을 이제 시작하려는 분을 위한 검사입니다. 질문에 답하시면 몸 상태와 질환에 맞춰 어떤 운동을, 얼마나 자주, 어느 정도로 하면 좋을지 알려 드립니다. 3~4분쯤 걸립니다.");
+    begHead(box,"운동 처방 검사",null,"운동을 이제 시작하려는 분을 위한 검사입니다. 질문에 답하시면 몸 상태와 질환에 맞춰 어떤 운동을, 얼마나 자주, 어느 정도로 하면 좋을지 알려 드립니다. 3~4분쯤 걸립니다.");
     box.appendChild(mk("ul",{"class":"plain"},[mk("li",{text:"먼저 운동을 시작해도 안전한지 확인합니다."}),mk("li",{text:"노쇠, 근감소, 낙상 위험, 통증을 검증된 설문으로 살펴봅니다."}),mk("li",{text:"결과는 일반적인 운동 안내이며, 진료를 대신하지 않습니다."}),mk("li",{text:"답하신 내용은 이 화면 안에서만 쓰이고 저장되지 않습니다."})]));
     var nav=mk("div",{"class":"bnav"}),go=mk("button",{type:"button","class":"btn",id:"beg-next",text:"시작하기"});
     go.addEventListener("click",function(){begGo(1)});nav.appendChild(go);box.appendChild(nav);

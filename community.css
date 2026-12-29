@@ -48,3 +48,10 @@ textarea.cm-in{resize:vertical;min-height:4.5em}
 .cm-code code{font-size:1.05rem;letter-spacing:.08em;background:var(--navy-soft);padding:2px 8px;border-radius:6px}
 .cm-code.off{opacity:.6}
 @media (max-width:640px){.cm-card,.cm-post{padding:16px}.cm-crow{flex-wrap:wrap}.cm-crow .btn{flex:1 1 auto}}
+/* 커뮤니티로 가는 세로 탭: 화면 오른쪽 가장자리에 붙어 있다 */
+.cm-side{position:fixed;right:0;top:42%;z-index:30;writing-mode:vertical-rl;padding:18px 11px;border:0;border-radius:14px 0 0 14px;background:var(--accent-strong);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;letter-spacing:.12em;cursor:pointer;box-shadow:-2px 2px 10px rgba(20,40,80,.25)}
+.cm-side[hidden]{display:none}
+.cm-side[aria-pressed="true"]{background:var(--navy)}
+.cm-side:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+#panel-cm{scroll-margin-top:16px}
+@media (max-width:640px){.cm-side{top:56%;padding:12px 5px;font-size:.88rem;letter-spacing:.08em}.cm{padding-right:26px}}
