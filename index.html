@@ -104,19 +104,109 @@ a{color:var(--navy)}
 .bnav .need{flex:1 1 100%;margin:0;color:var(--sub);font-size:.88rem;text-align:right}
 .beg .btn:disabled{opacity:.45;cursor:not-allowed}
 /* 결과 */
+.beg{container-type:inline-size}
+.bdate{margin:4px 0 0;font-size:.88rem;color:var(--sub)}
 .bstat{margin-top:14px;padding:18px 20px;border-radius:14px;border:2px solid;font-weight:700;font-size:1.1rem}
 .bstat p{margin:6px 0 0;font-weight:400;font-size:1rem;color:var(--ink)}
 .bstat.lv-go{border-color:#2f9e63;background:#eefaf3;color:#145c36}
 .bstat.lv-ask{border-color:#d99a00;background:#fff8e1;color:#6b4a00}
 .bstat.lv-stop{border-color:#d9534f;background:#fdeeee;color:#8a211d}
-.bsum{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.bsum span{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.9rem}
-.fitt{display:grid;gap:12px;margin-top:12px}
-.fitt article{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:12px;padding:16px 18px}
-.fitt h4{margin:0 0 8px;font-size:1.05rem;color:var(--navy)}
-.fitt dl{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:5px 12px;margin:0}
-.fitt dt{font-weight:700;color:var(--sub)}
-.fitt dd{margin:0}
+/* 운동 종류 표시: 유(유산소)·근(근력)·균(균형)·스(스트레칭). 색과 글자를 함께 써서 색만으로 구분하지 않는다 */
+.bt{display:inline-grid;place-items:center;flex:0 0 auto;min-width:2rem;height:2rem;padding:0 .55rem;border-radius:999px;background:var(--tb);color:var(--tt);font-size:.85rem;font-weight:700;line-height:1;white-space:nowrap}
+.t-aero{--tc:#1d5fb0;--tb:#e3eefc;--tt:#174e94}.t-str{--tc:#d95a00;--tb:#ffe9d6;--tt:#8f3b00}.t-bal{--tc:#1a7f4e;--tb:#dff3e8;--tt:#14613c}.t-flex{--tc:#6b4fb3;--tb:#ece6fa;--tt:#533b96}
+/* 한눈에 보기: 내 몸 상태(점수 눈금) + 운동 요약 + 저장·인쇄 */
+.bone{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;margin-top:16px;padding:24px 26px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.beg .bone h3{margin:0 0 14px}
+.bg-grid,.bone-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:0 44px}
+/* 점수 눈금: 0점부터 끝 점수까지 칸을 나란히, 내 점수 칸만 짙게 */
+.bg{padding:16px 0 18px;border-top:1px solid var(--line)}
+.bg-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+.bg-l{font-weight:700}
+.bg-l small{margin-left:7px;font-weight:400;font-size:.78rem;color:var(--sub)}
+.z-ok{--zc:#1a7f4e;--zb:#dff3e8}.z-mid{--zc:#946000;--zb:#ffefc7}.z-hi{--zc:#b3261e;--zb:#fde0dd}
+.bg-v{color:var(--zc)}
+.bg-r{display:grid;gap:3px;margin-top:9px}
+.bg-r span{display:grid;place-items:center;min-width:0;height:1.9rem;border-radius:6px;background:var(--zb);color:var(--sub);font-size:.72rem;line-height:1}
+.bg-r span.on{position:relative;z-index:1;background:var(--zc);color:#fff;font-size:.95rem;font-weight:700;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--zc)}
+.bg-z{display:grid;gap:3px;margin-top:6px;font-size:.74rem;line-height:1.3;color:var(--sub);text-align:center}
+.bg-n{margin:9px 0 0;font-size:.9rem}
+.bg-d{display:flex;align-items:center;gap:8px;margin-top:9px}
+.bg-d span{width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid #c9d5e6;background:var(--surface)}
+.bg-d span.on{border-color:#946000;background:#946000}
+.bg-d em{margin-left:4px;font-style:normal;font-size:.82rem;color:var(--sub)}
+.bone-list{list-style:none;margin:0;padding:0}
+.bone-list li{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.bone-list li>span:last-child{display:flex;flex-direction:column;min-width:0}
+.bone-list li>span:last-child span{font-size:.92rem;color:var(--sub)}
+.bact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:18px;border-top:1px solid var(--line)}
+.bact span{flex:1 1 12em;font-size:.9rem;color:var(--sub)}
+.bshot{padding:16px 18px;border:1px dashed var(--navy);border-radius:14px;background:var(--bg)}
+.bshot:focus{outline:none}
+.bshot-t{margin:0;font-weight:700}
+.bshot img{display:block;width:100%;max-width:340px;height:auto;margin:12px 0;border:1px solid var(--line);border-radius:10px}
+.bshot-b{display:flex;flex-wrap:wrap;gap:10px}
+.bshot-b .btn{display:inline-block;text-align:center;text-decoration:none}
+.bshot-n{margin:10px 0 0;font-size:.85rem;color:var(--sub)}
+/* 운동별로 자세히: 누르면 펴지는 카드 */
+.bexbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:28px}
+.beg .bexbar h3{margin:0}
+.fitt{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+.bex{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:12px}
+.bex summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"tag name more" "tag short more";align-items:center;gap:0 12px;padding:15px 18px;border-radius:12px;cursor:pointer;list-style:none}
+.bex summary .bt{grid-area:tag}
+.bex summary::-webkit-details-marker{display:none}
+.bex summary:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.bex-n{grid-area:name;min-width:0;font-size:1.05rem;color:var(--tt);overflow-wrap:anywhere}
+.bex-s{grid-area:short;min-width:0;font-size:.9rem;color:var(--sub);overflow-wrap:anywhere}
+.bex-m{grid-area:more;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:.82rem;font-weight:700;color:var(--navy);white-space:nowrap}
+.bex-m::before{content:"자세히"}
+.bex[open] .bex-m::before{content:"접기"}
+.bex-m::after{content:"";width:.42em;height:.42em;margin-top:-.2em;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}
+.bex[open] .bex-m::after{margin-top:.2em;transform:rotate(-135deg)}
+.bex dl{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:5px 12px;margin:0 18px;padding:14px 0 16px;border-top:1px solid var(--line)}
+.bex dt{font-weight:700;color:var(--sub)}
+.bex dd{margin:0}
+/* 카드 안에 붙인 따라 할 자료 */
+.bvid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:10px;margin:0 18px;padding:14px 0 18px;border-top:1px dashed var(--line)}
+.bvid-h{grid-column:1/-1;margin:0;font-size:.9rem;font-weight:700;color:var(--sub)}
+.bvid-a{display:flex;align-items:center;gap:14px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;text-decoration:none}
+.bvid-a:hover{border-color:var(--navy)}
+.bvid-a:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.bvid-i{flex:0 0 auto;display:grid;place-items:center;width:7rem;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--navy-soft);color:var(--navy);font-size:.8rem;font-weight:700}
+.bvid-i.tall{width:3.6rem;aspect-ratio:9/16}
+.bvid-i img{display:block;width:100%;height:100%;object-fit:cover}
+.bvid-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.bvid-t small{font-size:.8rem;color:var(--sub);overflow-wrap:anywhere}
+.bvid-t b{overflow-wrap:anywhere}
+.bvid-go{margin-top:3px;font-size:.9rem;font-weight:700;color:var(--navy);text-decoration:underline}
+/* 일주일 운동표와 4주 계획(예시). 좁으면 요일·주차를 세로로, 넓으면 가로로 */
+.bplan{container-type:inline-size}
+.beg .bplan h3 small{margin-left:8px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.75rem;color:var(--sub);vertical-align:middle}
+.bplan-w{margin:8px 0 0;font-weight:700;color:#6b4a00}
+.bweek-g,.bprog-g{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.bweek-g li{display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.bweek-g li>b{flex:0 0 1.6em;text-align:center;font-size:1.05rem;color:var(--navy)}
+.bweek-c{display:flex;flex-wrap:wrap;gap:6px}
+.bprog-g>li{padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.bprog-g>li>b{display:block;margin-bottom:8px;color:var(--navy)}
+.bprog-g ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.bprog-g ul li{display:flex;align-items:flex-start;gap:9px}
+.bprog-g ul li span:last-child{min-width:0;padding-top:.15rem}
+@container (min-width:46rem){
+  .bweek-g{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+  .bweek-g li{flex-direction:column;gap:9px;padding:12px 6px}
+  .bweek-g li>b{flex:0 0 auto}
+  .bweek-c{flex-direction:column;align-items:center}
+  .bprog-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+}
+.beg ul.plain.small{margin-top:10px;font-size:.9rem;color:var(--sub)}
+/* 꼭 지켜 주세요: 지킬 점과 멈출 때를 뒤에 모은 상자 */
+.bcare{margin-top:28px;padding:22px 24px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.beg .bcare h3{margin:0}
+.bcare h4{margin:16px 0 0;font-size:1rem}
+.bstop{margin:10px 0 0;padding:12px 16px;border-radius:12px;background:#fdeeee;color:#8a211d;font-weight:700}
+.bqr{display:none}
+@container (max-width:15.5rem){.bex-m{padding:8px 10px}.bex-m::before,.bex[open] .bex-m::before{content:none}.bvid-i{width:4.4rem}.bvid-i.tall{width:2.9rem}.bvid-a{gap:10px}} /* 아주 좁으면 '자세히' 글자는 접고 화살표만, 자료 그림도 작게 */
 .beg .rec{margin-top:12px}
 .bai{margin-top:18px;padding:18px 20px;border-radius:12px;border:1px dashed var(--navy);background:var(--surface)}
 .bai .txt{margin:12px 0 0;white-space:pre-line}
@@ -133,8 +223,40 @@ a{color:var(--navy)}
 .opts{display:grid;grid-template-columns:minmax(0,1fr)}
 .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.two .opt{text-align:center}
 .nrs{grid-template-columns:repeat(6,minmax(0,1fr))}
-.fitt dl{grid-template-columns:minmax(0,1fr);gap:0}.fitt dd{margin-bottom:8px}.fitt dd:last-child{margin-bottom:0}
+.bone{padding:18px 16px}.bcare{padding:18px 16px}
+.bex summary{grid-template-areas:"tag name more" "short short short";gap:6px 12px;padding:14px 14px}.bex dl{grid-template-columns:minmax(0,1fr);gap:0;margin:0 14px}.bex dd{margin-bottom:8px}.bex dd:last-child{margin-bottom:0}.bvid{margin:0 14px}
+.bact .mini{flex:1 1 auto;text-align:center;white-space:nowrap}
 .bnav .btn,.bnav .mini{flex:1 1 0}.bnav .need{text-align:left}
+}
+/* 결과 인쇄: 결과 화면에서 인쇄할 때만(html에 pbeg가 붙었을 때) 결과만 남기고 종이에 맞춘다 */
+@media print{
+html.pbeg{font-size:10pt!important}
+.pbeg body{background:#fff}
+.pbeg .top,.pbeg .hero,.pbeg .tabs,.pbeg #panel-find,.pbeg #panel-cm,.pbeg .cm-side,.pbeg footer,.pbeg .bnav,.pbeg .bact,.pbeg .bshot,.pbeg #beg-ai-slot,.pbeg #beg-src,.pbeg #beg-all,.pbeg .bex-m,.pbeg .bvid,.pbeg #beg-mats,.pbeg .bmats-h{display:none!important}
+.pbeg .wrap{max-width:none;padding:0}
+.pbeg .beg{margin:0;padding:0;border:0;background:#fff}
+.pbeg .beg h3{margin-top:14px;break-after:avoid}.pbeg .bexbar{margin-top:14px;break-after:avoid}.pbeg .bexbar h3{margin:0}
+.pbeg .bstat{margin-top:8px;padding:10px 14px;font-size:1rem}
+.pbeg .bone{gap:12px;margin-top:10px;padding:12px 16px}.pbeg .bone h3{margin:0 0 8px}
+.pbeg .bg-grid,.pbeg .bone-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}
+.pbeg .bg{padding:8px 0 10px}.pbeg .bone-list li{padding:7px 0}
+.pbeg .fitt{gap:6px;margin-top:8px}
+.pbeg .bex summary{grid-template-areas:"tag name more" "tag short more";gap:0 10px;padding:6px 12px}
+.pbeg .bex dl{grid-template-columns:5.6em minmax(0,1fr);gap:1px 12px;margin:0 12px;padding:5px 0 7px}.pbeg .bex dd{margin:0}
+.pbeg .bcare{margin-top:12px;padding:10px 16px}.pbeg .bcare h4{margin-top:8px}.pbeg .bstop{margin-top:6px;padding:7px 12px}
+.pbeg .beg ul.plain{margin-top:6px}.pbeg .beg ul.plain li{margin:2px 0}
+.pbeg .rec li{padding:8px 12px}.pbeg .bfine{margin-top:8px}
+@page{margin:12mm}
+.pbeg .bweek-g,.pbeg .bprog-g{margin-top:8px}.pbeg .bprog-g>li{padding:9px 12px}
+.pbeg .bweek-g{grid-template-columns:repeat(7,minmax(0,1fr))}.pbeg .bweek-g li{flex-direction:column;gap:6px;padding:8px 4px}.pbeg .bweek-c{flex-direction:column;align-items:center}
+.pbeg .bprog-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pbeg .bstat,.pbeg .bg,.pbeg .bex,.pbeg .bweek-g li,.pbeg .bprog-g>li,.pbeg .bcare,.pbeg .rec li,.pbeg .bqr{break-inside:avoid}
+.pbeg .bend{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;align-items:stretch;break-inside:avoid}
+.pbeg .bqr{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.pbeg .bqr svg{flex:0 0 auto;width:2.3cm;height:2.3cm}
+.pbeg .bqr p{margin:0;font-size:.9rem}.pbeg .bqr b{display:block}
+.pbeg a{color:inherit;text-decoration:none}
+.pbeg *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 <nav class="wrap tabs" role="tablist" aria-label="화면 고르기">
@@ -768,6 +890,7 @@ function setTab(t){
   $("tab-find").setAttribute("aria-selected",TAB==="find"?"true":"false");
   $("tab-beg").setAttribute("aria-selected",TAB==="beg"?"true":"false");
   $("tab-cm").setAttribute("aria-pressed",TAB==="cm"?"true":"false");$("cm-open").setAttribute("aria-pressed",TAB==="cm"?"true":"false");
+  document.documentElement.classList.remove("pbeg");
   if(TAB==="find")balance();
   if(TAB==="cm"&&window.cmStart)window.cmStart();
 }
@@ -834,7 +957,8 @@ function begPlan(A){
   else if(core)st={level:"go",title:"지금 하시는 운동을 이어 가세요",text:"증상이 없다면 중간 강도의 운동은 계속하셔도 됩니다. 더 힘든 운동으로 올리고 싶을 때는 먼저 의원에서 확인받으세요."};
   else if(ex)st={level:"go",title:"지금처럼 이어 가세요",text:"증상이 없다면 지금 하시는 운동을 계속하고, 아래 목표에 맞춰 조금씩 늘려 가세요."};
   else st={level:"go",title:"가벼운 강도부터 바로 시작하셔도 됩니다",text:"진단받은 심장·혈관 질환, 당뇨병, 콩팥병이 없고 증상도 없다면 가벼운 강도에서 중간 강도까지의 운동을 바로 시작할 수 있습니다."};
-  var rows=[],notes=[],caut=[],labels=[];
+  var rows=[],notes=[],caut=[],labels=[],nb={}; /* nb: 몸 상태 안내를 어느 눈금 아래에 붙일지(낙상·노쇠·근감소·통증) */
+  function note(k,t){notes.push(t);nb[k]=t}
   if(st.level!=="stop"){
     var aType=has("oa")?"평지 걷기, 실내 자전거, 수영처럼 관절에 무게가 덜 실리는 운동 (뛰거나 달리는 운동과 계단 오르내리기는 피하기)":"빠르게 걷기, 실내 자전거, 수영";
     if(careful)aType="집 안 걷기와 앉아서 하는 운동부터 → 익숙해지면 "+aType;
@@ -842,28 +966,29 @@ function begPlan(A){
     var aFreq=(has("htn")?"주 5회 이상":has("lip")?"주 5회":has("dm")?"주 3일 이상, 주 5일 정도":has("ob")?"주 3~5일":"주 5일 정도")+" · 일주일에 모두 "+(has("dm")?"150~300분":"150분 이상");
     if(has("dm"))aFreq+=" · 이틀 이상 연속으로 쉬지 않기";
     if(has("ob"))aFreq+=" · 줄인 체중을 지키려면 주 250~300분";
+    var aFq=has("htn")?"주 5회 이상":has("lip")?"주 5회":has("dm")?"주 5일 정도":has("ob")?"주 3~5일":"주 5일 정도",sFq=(has("dm")||has("ob"))?"주 2~3회":"주 2회 이상"; /* 요약 줄에 쓰는 짧은 횟수 */
     var aTime=(ex?"":"처음에는 10분 정도부터 시작해 조금씩 늘리기 → ")+"목표는 한 번에 30분 이상"+(has("oa")?" · 관절이 아프면 5~10분씩 짧게 나누어 하기":"")+(has("htn")?" · 금방 피로해지면 시간을 나누어 하기":"");
     var aHow=((!ex||core)?"처음에는 숨이 편한 가벼운 강도로 시작 → ":"")+"숨이 조금 차지만 대화는 할 수 있고 노래는 못 하는 정도 (힘든 정도 0~10 중 5~6)";
-    rows.push({name:"유산소 운동",type:aType,freq:aFreq,time:aTime,how:aHow});
+    rows.push({key:"aero",name:"유산소 운동",short:aFq+" · "+(ex?"한 번에 30분 이상":"10분부터 시작해 30분까지"),type:aType,freq:aFreq,time:aTime,how:aHow});
     var sType=has("oa")?"무릎 뻗기, 다리 들어 올리기처럼 관절 주변 근육을 기르는 운동":"의자에서 앉았다 일어서기, 발뒤꿈치 들기, 밴드 운동처럼 큰 근육을 쓰는 운동";
     if(frail||S.sfPos)sType="앉아서 다리 들기, 의자에서 일어서기 같은 다리 운동부터 → "+sType;
-    rows.push({name:"근력 운동",type:sType,freq:(has("dm")||has("ob"))?"주 2~3회":"주 2회 이상",time:"한 동작 8~12회, 1~2세트부터 (세트 사이 1~2분 쉬기)",how:has("oa")?"가벼운 부하와 적은 횟수로 시작해, 통증이 없는 범위에서 조금씩 늘리기":has("htn")?"가벼운 무게로 여러 번 반복하기":"무리 없이 할 수 있는 가벼운 부하부터"});
-    if(bal)rows.push({name:"균형 운동",type:"한 발 들고 서기, 옆으로 걷기, 발뒤꿈치 들기",freq:"주 3회 이상",time:"한 발 서기는 5초씩 2번부터 시작해 조금씩 늘리기",how:"의자나 탁자를 잡고 안전하게"});
-    rows.push({name:"유연성 운동 (스트레칭)",type:"운동 전후 온몸 스트레칭",freq:has("oa")?"매일 (관절을 부드럽게 움직이는 운동 포함)":"주 2~3회 이상",time:"한 동작을 30~60초 유지",how:"약간 당기는 느낌까지만, 아프지 않게"});
+    rows.push({key:"str",name:"근력 운동",short:sFq+" · 한 동작 8~12회씩",type:sType,freq:sFq,time:"한 동작 8~12회, 1~2세트부터 (세트 사이 1~2분 쉬기)",how:has("oa")?"가벼운 부하와 적은 횟수로 시작해, 통증이 없는 범위에서 조금씩 늘리기":has("htn")?"가벼운 무게로 여러 번 반복하기":"무리 없이 할 수 있는 가벼운 부하부터"});
+    if(bal)rows.push({key:"bal",name:"균형 운동",short:"주 3회 이상 · 꼭 잡을 곳 옆에서",type:"한 발 들고 서기, 옆으로 걷기, 발뒤꿈치 들기",freq:"주 3회 이상",time:"한 발 서기는 5초씩 2번부터 시작해 조금씩 늘리기",how:"의자나 탁자를 잡고 안전하게"});
+    rows.push({key:"flex",name:"유연성 운동 (스트레칭)",short:(has("oa")?"매일":"주 2~3회 이상")+" · 한 동작 30~60초",type:"운동 전후 온몸 스트레칭",freq:has("oa")?"매일 (관절을 부드럽게 움직이는 운동 포함)":"주 2~3회 이상",time:"한 동작을 30~60초 유지",how:"약간 당기는 느낌까지만, 아프지 않게"});
     [["htn","고혈압"],["dm","당뇨"],["lip","고지혈증"],["ob","체중 관리"]].forEach(function(p){if(has(p[0]))labels.push(p[1])});
     if(has("oa")||has("lbp"))labels.push("관절 통증");
     if(S.fall)labels.push("낙상 걱정");if(weak)labels.push("근력 약함");if(frail)labels.push("거동 불편");
   }
   if(st.level==="stop"){
     notes.push("진료를 받을 때 이 화면의 결과(노쇠, 근감소, 낙상 위험, 통증)를 함께 보여 주세요.");
-    return{st:st,S:S,rows:rows,notes:notes,caut:caut,labels:labels,mats:[]};
+    return{st:st,S:S,rows:rows,notes:notes,caut:caut,labels:labels,mats:[],nb:nb,careful:careful,ex:ex,old:old,oa:has("oa"),dm:has("dm"),more:false,aFew:false};
   }
-  if(S.fall)notes.push("낙상 위험 신호가 있습니다. 균형 운동과 다리 근력 운동을 먼저 챙기고, 꼭 잡을 곳 옆에서 하세요.");
-  if(frail)notes.push("노쇠 단계(K-FRAIL "+S.kf+"점)입니다. 혼자 하지 말고 보호자나 전문가와 함께, 앉아서 하는 운동과 일어서기·걷기 같은 쉬운 동작부터 시작하세요.");
-  else if(S.kf>=1)notes.push("노쇠 전 단계(K-FRAIL "+S.kf+"점)입니다. 걷기와 다리 근력 운동을 꾸준히 해서 더 약해지지 않게 하세요.");
-  if(S.sfPos)notes.push("근감소가 의심됩니다(SARC-F "+S.sf+"점). 다리 중심의 근력 운동을 먼저 챙기고, 의원에서 근감소 평가를 받아 보세요.");
-  if(hurt)notes.push("통증이 심합니다("+S.pain+"점). 운동 전에 진료를 받으세요.");
-  else if(S.pain!==null&&S.pain>=4)notes.push("통증이 있습니다("+S.pain+"점). 아픈 곳은 무리하지 말고 통증이 없는 범위에서 하고, 통증이 계속되면 의사와 상의하세요.");
+  if(S.fall)note("fall","낙상 위험 신호가 있습니다. 균형 운동과 다리 근력 운동을 먼저 챙기고, 꼭 잡을 곳 옆에서 하세요.");
+  if(frail)note("kf","노쇠 단계(K-FRAIL "+S.kf+"점)입니다. 혼자 하지 말고 보호자나 전문가와 함께, 앉아서 하는 운동과 일어서기·걷기 같은 쉬운 동작부터 시작하세요.");
+  else if(S.kf>=1)note("kf","노쇠 전 단계(K-FRAIL "+S.kf+"점)입니다. 걷기와 다리 근력 운동을 꾸준히 해서 더 약해지지 않게 하세요.");
+  if(S.sfPos)note("sf","근감소가 의심됩니다(SARC-F "+S.sf+"점). 다리 중심의 근력 운동을 먼저 챙기고, 의원에서 근감소 평가를 받아 보세요.");
+  if(hurt)note("pain","통증이 심합니다("+S.pain+"점). 운동 전에 진료를 받으세요.");
+  else if(S.pain!==null&&S.pain>=4)note("pain","통증이 있습니다("+S.pain+"점). 아픈 곳은 무리하지 말고 통증이 없는 범위에서 하고, 통증이 계속되면 의사와 상의하세요.");
   if(st.level!=="stop"){
     if(has("cv")||has("kid"))caut.push("심장·혈관 질환이나 콩팥병이 있는 분은 운동 강도를 의사와 상의해서 정하세요.");
     if(has("htn")){caut.push("고혈압: 운동 전에는 준비운동, 운동 뒤에는 정리운동을 하세요.");caut.push("고혈압: 혈압이 많이 높을 때는 약으로 조절한 뒤에 운동을 시작하세요.")}
@@ -873,7 +998,7 @@ function begPlan(A){
     if(has("oa"))caut.push("관절염: 통증이 없는 범위에서 하고, 무리하면 통증이 심해질 수 있으니 강도를 조절하세요.");
     if(has("lbp")){caut.push("허리 통증: 갑자기 심하게 아픈 시기에는 무리한 운동과 근력 운동을 쉬고, 통증이 심해지지 않는 범위에서 가벼운 걷기와 스트레칭만 하세요.");caut.push("허리 통증: 오래된 통증에는 유산소 운동, 스트레칭, 근력 운동이 도움이 됩니다. 나에게 맞는 운동은 의사와 상의하세요.")}
   }
-  return{st:st,S:S,rows:rows,notes:notes,caut:caut,labels:labels,mats:st.level==="stop"?[]:begMats(labels,careful)};
+  return{st:st,S:S,rows:rows,notes:notes,caut:caut,labels:labels,mats:st.level==="stop"?[]:begMats(labels,careful),nb:nb,careful:careful,ex:ex,old:old,oa:has("oa"),dm:has("dm"),more:has("dm")||has("ob"),aFew:aFq==="주 3~5일"};
 }
 var BEG_STOP="운동 중 가슴 통증이나 누르는 느낌, 심한 숨참, 어지러움, 두근거림이 생기면 바로 멈추고 의료진과 상의하세요.";
 
@@ -961,7 +1086,7 @@ function begFoot(box){
   nav.appendChild(prev);nav.appendChild(next);nav.appendChild(mk("p",{"class":"need",id:"beg-need"}));box.appendChild(nav);begNav();
 }
 function begRender(){
-  var box=$("beg"),A=BG.A;box.textContent="";
+  var box=$("beg"),A=BG.A;box.textContent="";document.documentElement.classList.remove("pbeg");
   if(BG.step===0){
     begHead(box,"운동 처방 검사",null,"운동을 이제 시작하려는 분을 위한 검사입니다. 질문에 답하시면 몸 상태와 질환에 맞춰 어떤 운동을, 얼마나 자주, 어느 정도로 하면 좋을지 알려 드립니다. 3~4분쯤 걸립니다.");
     box.appendChild(mk("ul",{"class":"plain"},[mk("li",{text:"먼저 운동을 시작해도 안전한지 확인합니다."}),mk("li",{text:"노쇠, 근감소, 낙상 위험, 통증을 검증된 설문으로 살펴봅니다."}),mk("li",{text:"결과는 일반적인 운동 안내이며, 진료를 대신하지 않습니다."}),mk("li",{text:"답하신 내용은 이 화면 안에서만 쓰이고 저장되지 않습니다."})]));
@@ -1004,39 +1129,299 @@ function begRender(){
   }else{begResult(box);return}
   begFoot(box);
 }
-function begList(box,title,arr){if(!arr.length)return;box.appendChild(mk("h3",{text:title}));box.appendChild(mk("ul",{"class":"plain"},arr.map(function(t){return mk("li",{text:t})})))}
-function begResult(box){
-  var P=begPlan(BG.A),S=P.S;
-  begHead(box,"내 맞춤 운동 안내",null,null);
-  box.appendChild(mk("div",{"class":"bstat lv-"+P.st.level,id:"beg-stat"},[mk("div",{text:P.st.title}),mk("p",{text:P.st.text})]));
-  box.appendChild(mk("div",{"class":"bsum",id:"beg-sum"},[mk("span",{text:"K-FRAIL "+S.kf+"점 · "+S.kfName}),mk("span",{text:"SARC-F "+S.sf+"점"+(S.sfPos?" · 근감소 의심":"")}),mk("span",{text:S.fall?"낙상 위험 신호 있음":"낙상 위험 신호 없음"}),mk("span",{text:"통증 "+S.pain+"점"})]));
+/* ---------- 결과 화면 ----------
+   위에서부터: 판정 → 한눈에 보기(점수 눈금, 운동 요약, 저장·인쇄) → 운동별로 자세히(접었다 펴기, 따라 할 영상)
+   → 일주일 운동표·4주 계획(예시) → 꼭 지켜 주세요(지킬 점과 멈출 때를 뒤에 모음) → 더 볼 자료 → 센터 문의 → 근거 */
+var BEG_PLAN_ON=false; /* 일주일 운동표와 4주 계획(예시)을 모든 방문자에게 보일지. 운동처방사가 숫자를 확인하기 전에는 주소 끝에 ?plan=1 을 붙였을 때만 보인다 */
+function begPlanOn(){return BEG_PLAN_ON||/[?&]plan=1/.test(location.search)}
+var BEG_TYPE={aero:["유","유산소"],str:["근","근력"],bal:["균","균형"],flex:["스","스트레칭"]};
+var BEG_DAYS=["월","화","수","목","금","토","일"];
+function begTag(key,full){return mk("span",{"class":"bt t-"+key,text:BEG_TYPE[key][full?1:0]})}
+function begToday(){var d=new Date();return d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일"}
+function begLis(arr){return arr.map(function(t){return mk("li",{text:t})})}
+
+/* 일주일 운동표(예시): 기준표의 횟수를 요일에 나눠 놓는다. 돌려주는 값은 월~일 일곱 칸, 칸마다 그날 할 운동 종류.
+   유산소 5일(월 화 목 금 토: 쉬는 날이 이틀 이어지지 않게), 근력 2일(화 금: 같은 부위는 하루 이상 쉬기),
+   균형 3일(월 목 토), 스트레칭 3일(수 토 일) 또는 관절염이 있으면 매일 */
+function begWeek(P){
+  if(!P.rows.length)return null;
+  var d=[[],[],[],[],[],[],[]],bal=P.rows.some(function(r){return r.key==="bal"});
+  [0,1,3,4,5].forEach(function(i){d[i].push("aero")});
+  [1,4].forEach(function(i){d[i].push("str")});
+  if(bal)[0,3,5].forEach(function(i){d[i].push("bal")});
+  (P.oa?[0,1,2,3,4,5,6]:[2,5,6]).forEach(function(i){d[i].push("flex")});
+  return d;
+}
+function begWeekNotes(P){
+  var n=["요일은 형편에 맞게 바꿔도 됩니다.","근력 운동은 같은 부위를 하루 이상 쉬었다가 하세요."];
+  if(P.aFew)n.push("유산소 운동이 벅차면 주 3일부터 시작해 5일까지 늘려 가세요.");
+  if(P.dm)n.push("운동을 이틀 이상 연속으로 쉬지 않게 하세요.");
+  if(P.more)n.push("근력 운동은 익숙해지면 하루를 더해 주 3회까지 할 수 있습니다.");
+  return n;
+}
+/* 4주 늘려 가기(예시): 걷기는 10분부터 시작해 한 주에 5분씩, 근력은 1세트에서 2세트로, 한 발 서기는 5초씩 2번부터 늘린다.
+   먼저 상의하고 시작해야 하는 분(P.careful: 노쇠이거나, 근감소 의심에 낙상 위험 신호가 겹친 분)은 2주에 한 단계씩만 올린다.
+   규칙적으로 운동해 온 분(P.ex)은 유산소 시간을 늘리는 줄을 넣지 않는다 */
+function begProg(P){
+  if(!P.rows.length)return null;
+  var slow=P.careful,bal=P.rows.some(function(r){return r.key==="bal"});
+  var aero=P.ex?null:slow?["10분","10분","15분","15분"]:["10분","15분","20분","25~30분"];
+  var str=["1세트","1세트","2세트","2세트"];
+  var hold=!bal?null:slow?["5초씩 2번","5초씩 3번","10초씩 2번","10초씩 3번"]:["5초씩 2번","10초씩 2번","15초씩 3번","20초씩 3번"];
+  var weeks=[0,1,2,3].map(function(i){
+    var w=[["aero",aero?"한 번에 "+aero[i]:"지금 하시는 대로"],["str","한 동작 8~12회, "+str[i]]];
+    if(hold)w.push(["bal","한 발 서기 "+hold[i]]);
+    return w;
+  });
+  var notes=["한 주가 힘들었다면 다음 주로 넘어가지 말고 같은 주를 한 번 더 하세요."];
+  if(aero)notes.push(slow?"4주 뒤에도 2주마다 5분씩 늘려, 한 번에 30분을 목표로 하세요.":"4주 뒤에는 한 번에 30분 이상을 목표로 하세요.");
+  if(hold)notes.push("한 발 서기는 익숙해지면 30초씩 4번까지 늘려 보세요.");
+  if(P.old||slow)notes.push("근력 운동이 힘들면 첫 주에는 일주일에 하루만 하셔도 됩니다.");
+  notes.push("스트레칭은 4주 내내 한 동작을 30~60초씩 그대로 하세요.");
+  return{weeks:weeks,notes:notes};
+}
+/* 운동 종류마다 바로 따라 할 자료: 영상·숏츠를 먼저, 그다음 교재 */
+function begVids(key,P){
+  var ids=key==="aero"?["s6","p3"]:key==="str"?(P.careful?["m6","s2","b4"]:P.oa?["s7","m6","b1"]:["m6","s2","b1"]):key==="bal"?["m7","s8"]:["m1","m4","b2"];
+  return ids.map(function(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i];return null}).filter(function(it){return it&&it.url&&it.aud!=="s"&&it.cat!=="soon"});
+}
+/* 자료 그림: 올려 둔 숏츠 썸네일이 있으면 그것, 없으면 유튜브가 주는 영상 그림. 못 불러오면 글자로 대신한다 */
+function begThumb(it){
+  if(SH_IMG[it.id])return SH_IMG[it.id];
+  var m=/(?:watch\?v=|shorts\/)([\w-]{11})/.exec(it.url||"");
+  return m?"https://i.ytimg.com/vi/"+m[1]+"/mqdefault.jpg":"";
+}
+function begVidTile(it){
+  var src=begThumb(it),pic=mk("span",{"class":"bvid-i"+(SH_IMG[it.id]?" tall":""),"aria-hidden":"true"}),video=it.type==="영상"||it.type==="숏츠";
+  function plain(){pic.className="bvid-i none";pic.textContent=it.type}
+  if(src){var im=mk("img",{src:src,alt:"",loading:"lazy",referrerpolicy:"no-referrer"});im.addEventListener("error",plain);pic.appendChild(im)}else plain();
+  return mk("a",{"class":"bvid-a",href:it.url,target:"_blank",rel:"noopener"},[pic,mk("span",{"class":"bvid-t"},[mk("small",{text:it.type}),mk("b",{text:it.t}),mk("span",{"class":"bvid-go",text:video?"영상 보기":"열어 보기"})])]);
+}
+
+/* 점수 눈금: 0점부터 max점까지 칸을 나란히 놓고 내 점수 칸을 짙게 칠한다. zones=[[구간의 끝 점수, 구간 이름, 색(ok·mid·hi)]] */
+function begGauge(name,tool,max,score,zones,val,note){
+  var cells=[],labs=[],from=0,i,cols="grid-template-columns:repeat("+(max+1)+",minmax(0,1fr))";
+  function zoneOf(v){for(var k=0;k<zones.length;k++)if(v<=zones[k][0])return zones[k];return zones[zones.length-1]}
+  for(i=0;i<=max;i++)cells.push(mk("span",{"class":"z-"+zoneOf(i)[2]+(i===score?" on":""),text:String(i)}));
+  zones.forEach(function(z){labs.push(mk("span",{style:"grid-column:span "+(z[0]-from+1),text:z[1]}));from=z[0]+1});
+  return mk("div",{"class":"bg"},[
+    mk("div",{"class":"bg-h"},[mk("span",{"class":"bg-l"},[name,mk("small",{text:tool})]),mk("b",{"class":"bg-v z-"+zoneOf(score)[2],text:val})]),
+    mk("div",{"class":"bg-r",role:"img","aria-label":name+" "+val+" (0점부터 "+max+"점까지)",style:cols},cells),
+    mk("div",{"class":"bg-z","aria-hidden":"true",style:cols},labs),
+    note?mk("p",{"class":"bg-n",text:note}):null]);
+}
+function begFall(A,S,note){
+  var n=A.fall.filter(function(v){return v==="y"}).length;
+  return mk("div",{"class":"bg"},[
+    mk("div",{"class":"bg-h"},[mk("span",{"class":"bg-l"},["낙상 위험",mk("small",{text:"질문 3개"})]),mk("b",{"class":"bg-v z-"+(S.fall?"mid":"ok"),text:S.fall?"위험 신호 있음":"위험 신호 없음"})]),
+    mk("div",{"class":"bg-d",role:"img","aria-label":"낙상 질문 3개 가운데 ‘예’ "+n+"개"},[0,1,2].map(function(i){return mk("span",{"class":i<n?"on":""})}).concat([mk("em",{text:"‘예’ "+n+"개"})])),
+    note?mk("p",{"class":"bg-n",text:note}):null]);
+}
+/* 한눈에 보기: 내 몸 상태(점수 눈금)와 운동 요약, 저장·인쇄 */
+function begSummary(P,A){
+  var S=P.S,nb=P.nb||{},p=S.pain===null?0:S.pain,box=mk("section",{"class":"bone",id:"beg-one","aria-label":"한눈에 보기"});
+  box.appendChild(mk("div",{"class":"bone-g"},[mk("h3",{text:"내 몸 상태"}),mk("div",{"class":"bg-grid",id:"beg-sum"},[
+    begGauge("노쇠","K-FRAIL",5,S.kf,[[0,"건강","ok"],[2,"노쇠 전 단계","mid"],[5,"노쇠","hi"]],S.kf+"점 · "+S.kfName,nb.kf),
+    begGauge("근감소","SARC-F",10,S.sf,[[3,"","ok"],[10,"4점부터 근감소 의심","mid"]],S.sf+"점 · "+(S.sfPos?"근감소 의심":"기준(4점)보다 낮음"),nb.sf),
+    begFall(A,S,nb.fall),
+    begGauge("통증","0~10점",10,p,[[3,"가벼움","ok"],[6,"조심","mid"],[10,"심함","hi"]],p+"점 · "+(p===0?"통증 없음":p<=3?"가벼운 통증":p<=6?"통증 있음":"심한 통증"),nb.pain)])]));
+  var side=mk("div",{"class":"bone-p"});
   if(P.rows.length){
-    box.appendChild(mk("h3",{text:P.st.level==="ask"?"확인을 받은 뒤에는 이렇게 시작하세요":"이렇게 운동하세요"}));
-    box.appendChild(mk("div",{"class":"fitt",id:"beg-fitt"},P.rows.map(function(r){return mk("article",null,[mk("h4",{text:r.name}),mk("dl",null,[mk("dt",{text:"어떤 운동"}),mk("dd",{text:r.type}),mk("dt",{text:"얼마나 자주"}),mk("dd",{text:r.freq}),mk("dt",{text:"얼마 동안"}),mk("dd",{text:r.time}),mk("dt",{text:"어느 정도로"}),mk("dd",{text:r.how})])])})));
+    side.appendChild(mk("h3",{text:P.st.level==="ask"?"확인이나 상의를 한 뒤에는 이렇게":"이렇게 운동하세요"}));
+    side.appendChild(mk("ul",{"class":"bone-list",id:"beg-short"},P.rows.map(function(r){return mk("li",null,[begTag(r.key),mk("span",null,[mk("b",{text:r.name}),mk("span",{text:r.short})])])})));
+  }else{
+    side.appendChild(mk("h3",{text:"진료를 받을 때"}));
+    side.appendChild(mk("ul",{"class":"plain"},begLis(P.notes)));
   }
-  begList(box,"내 몸 상태에 따른 안내",P.notes);
-  begList(box,"질환별로 꼭 지킬 점",P.caut);
-  if(P.rows.length)begList(box,"이럴 때는 멈추세요",[BEG_STOP]);
-  if(P.mats.length){
-    box.appendChild(mk("h3",{text:"이 자료로 시작해 보세요"}));
+  box.appendChild(side);
+  var shot=mk("div",{"class":"bshot",id:"beg-shot",hidden:""}),save=mk("button",{type:"button","class":"mini",id:"beg-save",text:"사진으로 저장"}),print=mk("button",{type:"button","class":"mini",id:"beg-print",text:"인쇄하기"});
+  save.addEventListener("click",function(){begSave(P,shot,save)});
+  print.addEventListener("click",function(){begPrintMode();window.print()});
+  box.appendChild(mk("div",{"class":"bact"},[mk("span",{text:"의원이나 센터에 갈 때 보여 주세요."}),save,print]));
+  box.appendChild(shot);
+  return box;
+}
+/* 운동별로 자세히: 누르면 펴지는 카드. 카드 안에 따라 할 자료를 붙인다 */
+function begExBox(P){
+  var all=mk("button",{type:"button","class":"mini",id:"beg-all",text:"모두 펼치기"}),list=mk("div",{"class":"fitt",id:"beg-fitt"}),used={};
+  P.rows.forEach(function(r,i){
+    var vids=begVids(r.key,P),d=mk("details",{"class":"bex t-"+r.key});
+    if(i===0)d.setAttribute("open","");
+    d.appendChild(mk("summary",null,[begTag(r.key),mk("b",{"class":"bex-n",text:r.name}),mk("span",{"class":"bex-m","aria-hidden":"true"}),mk("span",{"class":"bex-s",text:r.short})]));
+    d.appendChild(mk("dl",null,[mk("dt",{text:"어떤 운동"}),mk("dd",{text:r.type}),mk("dt",{text:"얼마나 자주"}),mk("dd",{text:r.freq}),mk("dt",{text:"얼마 동안"}),mk("dd",{text:r.time}),mk("dt",{text:"어느 정도로"}),mk("dd",{text:r.how})]));
+    if(vids.length){
+      vids.forEach(function(it){used[it.id]=1});
+      d.appendChild(mk("div",{"class":"bvid"},[mk("p",{"class":"bvid-h",text:"이 자료를 보고 따라 해 보세요"})].concat(vids.map(begVidTile))));
+    }
+    list.appendChild(d);
+  });
+  function allOpen(){return [].every.call(list.children,function(d){return d.open})}
+  function sync(){all.textContent=allOpen()?"모두 접기":"모두 펼치기"}
+  all.addEventListener("click",function(){var o=!allOpen();[].forEach.call(list.children,function(d){d.open=o});sync()});
+  list.addEventListener("toggle",sync,true); /* toggle은 위로 전해지지 않아서 잡는 단계에서 듣는다 */
+  return{node:mk("div",null,[mk("div",{"class":"bexbar"},[mk("h3",{text:"운동별로 자세히 보기"}),all]),list]),used:used};
+}
+/* 일주일 운동표와 4주 계획(예시) */
+function begPlanBox(P){
+  var W=begWeek(P),G=begProg(P),box=mk("div",{"class":"bplan",id:"beg-plan"});
+  box.appendChild(mk("h3",null,["일주일 운동표",mk("small",{text:"예시"})]));
+  if(P.st.level==="ask")box.appendChild(mk("p",{"class":"bplan-w",text:"먼저 확인이나 상의를 한 뒤에 시작하세요."}));
+  box.appendChild(mk("ol",{"class":"bweek-g",id:"beg-week"},W.map(function(ks,i){return mk("li",null,[mk("b",{text:BEG_DAYS[i]}),mk("span",{"class":"bweek-c"},ks.map(function(k){return begTag(k,true)}))])})));
+  box.appendChild(mk("ul",{"class":"plain small"},begLis(begWeekNotes(P))));
+  box.appendChild(mk("h3",null,["4주 동안 이렇게 늘려 가세요",mk("small",{text:"예시"})]));
+  box.appendChild(mk("ol",{"class":"bprog-g",id:"beg-prog"},G.weeks.map(function(w,i){return mk("li",null,[mk("b",{text:(i+1)+"주차"}),mk("ul",null,w.map(function(x){return mk("li",null,[begTag(x[0]),mk("span",{text:x[1]})])}))])})));
+  box.appendChild(mk("ul",{"class":"plain small"},begLis(G.notes)));
+  return box;
+}
+/* 꼭 지켜 주세요: 질환별로 지킬 점과 멈춰야 할 때를 한곳에 모은다 */
+function begCare(P){
+  var box=mk("section",{"class":"bcare",id:"beg-care"},[mk("h3",{text:"꼭 지켜 주세요"})]);
+  if(P.caut.length){box.appendChild(mk("h4",{text:"질환별로 꼭 지킬 점"}));box.appendChild(mk("ul",{"class":"plain"},begLis(P.caut)))}
+  box.appendChild(mk("h4",{text:"이럴 때는 멈추세요"}));box.appendChild(mk("p",{"class":"bstop",text:BEG_STOP}));
+  return box;
+}
+function begResult(box){
+  var A=BG.A,P=begPlan(A),ex=null,plan=begPlanOn();
+  begHead(box,"내 맞춤 운동 안내",null,null);
+  box.appendChild(mk("p",{"class":"bdate",text:"검사한 날 "+begToday()}));
+  box.appendChild(mk("div",{"class":"bstat lv-"+P.st.level,id:"beg-stat"},[mk("div",{text:P.st.title}),mk("p",{text:P.st.text})]));
+  box.appendChild(begSummary(P,A));
+  if(P.rows.length){
+    ex=begExBox(P);box.appendChild(ex.node);
+    if(plan)box.appendChild(begPlanBox(P));
+    box.appendChild(begCare(P));
+  }
+  var mats=P.mats.filter(function(it){return !ex||!ex.used[it.id]});
+  if(mats.length){
+    box.appendChild(mk("h3",{"class":"bmats-h",text:"내 질환과 몸 상태에 맞는 자료"}));
     var ul=mk("ul",{"class":"rec",id:"beg-mats"});
-    P.mats.forEach(function(it){var a=mk("a",{"class":"mini go",href:it.url,target:"_blank",rel:"noopener",text:"열기"});ul.appendChild(mk("li",null,[mk("div",{"class":"info"},[mk("div",{"class":"path",text:pathOf(it)}),mk("div",{"class":"t",text:it.t})]),mk("div",{"class":"acts"},[a])]))});
+    mats.forEach(function(it){var a=mk("a",{"class":"mini go",href:it.url,target:"_blank",rel:"noopener",text:"열기"});ul.appendChild(mk("li",null,[mk("div",{"class":"info"},[mk("div",{"class":"path",text:pathOf(it)}),mk("div",{"class":"t",text:it.t})]),mk("div",{"class":"acts"},[a])]))});
     box.appendChild(ul);
   }
   var slot=mk("div",{id:"beg-ai-slot"});box.appendChild(slot);
   function addAI(){if(sample&&P.st.level!=="stop"&&$("beg-ai-slot")===slot&&!slot.firstChild)slot.appendChild(begAIBox(P))}
   if(aiSettled)addAI();else if(aiWait)aiWait.then(addAI);
-  box.appendChild(mk("h3",{text:"궁금한 점은 센터로 문의하세요"}));
-  box.appendChild(mk("ul",{"class":"rec"},[centerCard()]));
+  box.appendChild(mk("h3",{"class":"bask",text:"궁금한 점은 센터로 문의하세요"}));
+  var end=mk("div",{"class":"bend"},[mk("ul",{"class":"rec"},[centerCard()])]);box.appendChild(end);
+  /* 인쇄할 때만 보이는 QR: 종이를 받은 분이 휴대폰으로 영상을 열 수 있게 */
+  var qr=document.querySelector(".qr svg");
+  if(qr){qr=qr.cloneNode(true);qr.removeAttribute("role");qr.removeAttribute("aria-label");qr.setAttribute("aria-hidden","true");
+    end.appendChild(mk("div",{"class":"bqr"},[qr,mk("p",null,[mk("b",{text:"영상과 자료는 휴대폰으로 보세요"}),"휴대폰 카메라로 QR 코드를 비추면 운동 자료실이 열립니다. undong.primarycare.kr"])]))}
   var src=mk("details",{"class":"bsrc",id:"beg-src"});src.appendChild(mk("summary",{text:"이 안내의 근거 보기"}));
   var sl=mk("ul");
-  BEG_SRC.forEach(function(s){var li=mk("li",{text:s.t});(s.links||[]).forEach(function(l){li.appendChild(document.createTextNode(" "));li.appendChild(mk("a",{href:l[1],target:"_blank",rel:"noopener",text:l[0]}))});sl.appendChild(li)});
+  BEG_SRC.forEach(function(s){if(s.plan&&!(plan&&P.rows.length))return;var li=mk("li",{text:s.t});(s.links||[]).forEach(function(l){li.appendChild(document.createTextNode(" "));li.appendChild(mk("a",{href:l[1],target:"_blank",rel:"noopener",text:l[0]}))});sl.appendChild(li)});
   src.appendChild(sl);box.appendChild(src);
   box.appendChild(mk("p",{"class":"bfine",text:"이 안내는 지침에 따른 일반적인 운동 권고이며 진단이나 치료를 대신하지 않습니다. 몸 상태에 따라 맞는 운동이 다를 수 있으니, 다니시는 의원이나 센터와 상의해 조절하세요."}));
   var nav=mk("div",{"class":"bnav"}),fix=mk("button",{type:"button","class":"mini",id:"beg-prev",text:"답 고치기"}),again=mk("button",{type:"button","class":"mini",id:"beg-again",text:"처음부터 다시"});
   fix.addEventListener("click",function(){begGo(BEG_LAST-1)});
   again.addEventListener("click",function(){BG={step:0,A:begBlank(),illTouched:false};begGo(0)});
   nav.appendChild(fix);nav.appendChild(again);box.appendChild(nav);
+}
+/* 인쇄: 결과 화면이 떠 있을 때만 결과용 인쇄 꾸밈(html.pbeg)을 켠다. 접어 둔 카드는 모두 펴고, 끝나면 되돌린다 */
+function begPrintMode(){
+  var on=TAB==="beg"&&BG.step===BEG_LAST;
+  document.documentElement.classList.toggle("pbeg",on);
+  if(on)[].forEach.call(document.querySelectorAll("#beg details.bex:not([data-was])"),function(d){d.setAttribute("data-was",d.open?"1":"0");d.open=true});
+}
+function begPrintDone(){
+  document.documentElement.classList.remove("pbeg");
+  [].forEach.call(document.querySelectorAll("#beg details.bex[data-was]"),function(d){d.open=d.getAttribute("data-was")==="1";d.removeAttribute("data-was")});
+}
+window.addEventListener("beforeprint",begPrintMode);
+window.addEventListener("afterprint",begPrintDone);
+
+/* ---------- 결과를 사진 한 장으로 ----------
+   이 기기 안에서 그림을 그릴 뿐, 답이나 결과를 어디에도 보내거나 저장해 두지 않는다 */
+function begImage(P){
+  var W=1080,PAD=60,IN=W-2*PAD,FONT='"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif',c=document.createElement("canvas"),x=c.getContext("2d");
+  var TC={aero:["#1d5fb0","#e3eefc","#174e94"],str:["#d95a00","#ffe9d6","#8f3b00"],bal:["#1a7f4e","#dff3e8","#14613c"],flex:["#6b4fb3","#ece6fa","#533b96"]};
+  var LV={go:["#eefaf3","#2f9e63","#145c36"],ask:["#fff8e1","#d99a00","#6b4a00"],stop:["#fdeeee","#d9534f","#8a211d"]}[P.st.level];
+  var S=P.S,plan=begPlanOn()&&P.rows.length>0,W7=plan?begWeek(P):null,G=plan?begProg(P):null,pain=S.pain===null?0:S.pain;
+  function font(sz,b){x.font=(b?"700 ":"400 ")+sz+"px "+FONT}
+  function wrap(t,maxW){
+    var out=[],line="";
+    String(t).split(/\s+/).forEach(function(w){
+      var tryL=line?line+" "+w:w;
+      if(x.measureText(tryL).width<=maxW){line=tryL;return}
+      if(line)out.push(line);
+      while(x.measureText(w).width>maxW){var n=1;while(n<w.length&&x.measureText(w.slice(0,n+1)).width<=maxW)n++;out.push(w.slice(0,n));w=w.slice(n)}
+      line=w;
+    });
+    if(line)out.push(line);return out;
+  }
+  function rr(x0,y0,w,h,r,fill,stroke){x.beginPath();x.moveTo(x0+r,y0);x.arcTo(x0+w,y0,x0+w,y0+h,r);x.arcTo(x0+w,y0+h,x0,y0+h,r);x.arcTo(x0,y0+h,x0,y0,r);x.arcTo(x0,y0,x0+w,y0,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.lineWidth=3;x.strokeStyle=stroke;x.stroke()}}
+  function run(draw){
+    var y=PAD,on=draw; /* on이 꺼져 있으면 재기만 하고 그리지 않는다 */
+    function text(t,sz,b,color,left,maxW,lh){font(sz,b);wrap(t,maxW||IN).forEach(function(l){if(on){x.fillStyle=color;x.fillText(l,left===undefined?PAD:left,y+sz)}y+=Math.round(sz*(lh||1.55))})}
+    function head(t){y+=30;text(t,34,true,"#1d5fb0");y+=6}
+    /* 상자: 먼저 안쪽 글의 높이를 재고, 상자를 그린 다음 글을 쓴다 */
+    function panel(fill,stroke,pad,body){var y0=y,was=on,h;on=false;y+=pad;body();h=y-y0+pad;y=y0;on=was;if(on)rr(PAD,y0,IN,h,22,fill,stroke);y+=pad;body();y=y0+h}
+    text("내 맞춤 운동 안내",54,true,"#1d5fb0",PAD,IN,1.3);
+    text("운동 처방 검사 결과 · "+begToday(),26,false,"#48586f");
+    y+=18;
+    panel(LV[0],LV[1],28,function(){text(P.st.title,36,true,LV[2],PAD+30,IN-60,1.4);y+=6;text(P.st.text,26,false,"#1a2b45",PAD+30,IN-60)});
+    head("내 몸 상태");
+    [["노쇠 (K-FRAIL)",S.kf+"점 · "+S.kfName],["근감소 (SARC-F)",S.sf+"점"+(S.sfPos?" · 근감소 의심":"")],["낙상 위험",S.fall?"위험 신호 있음":"위험 신호 없음"],["통증 (0~10점)",pain+"점"]].forEach(function(r){
+      if(on){font(28,false);x.fillStyle="#48586f";x.fillText(r[0],PAD,y+28);font(28,true);x.fillStyle="#1a2b45";x.fillText(r[1],W-PAD-x.measureText(r[1]).width,y+28);x.fillStyle="#dfe7f2";x.fillRect(PAD,y+48,IN,2)}
+      y+=58;
+    });
+    if(P.rows.length){
+      head(P.st.level==="ask"?"확인이나 상의를 한 뒤에는 이렇게 시작하세요":"이렇게 운동하세요");
+      P.rows.forEach(function(r){
+        var c3=TC[r.key],y0=y,g=BEG_TYPE[r.key][0];
+        if(on){x.beginPath();x.arc(PAD+26,y0+30,26,0,Math.PI*2);x.fillStyle=c3[1];x.fill();font(26,true);x.fillStyle=c3[2];x.fillText(g,PAD+26-x.measureText(g).width/2,y0+40)}
+        text(r.name,30,true,"#1a2b45",PAD+70,IN-70,1.35);text(r.short,26,false,"#48586f",PAD+70,IN-70,1.45);y=Math.max(y,y0+62)+12;
+      });
+    }else P.notes.forEach(function(n){y+=10;text(n,28,false,"#1a2b45")});
+    if(plan){
+      head("일주일 운동표 (예시)");
+      var cw=(IN-6*8)/7,ch=54+Math.max.apply(null,W7.map(function(k){return k.length}))*44+10;
+      if(on)W7.forEach(function(ks,i){
+        var x0=PAD+i*(cw+8);rr(x0,y,cw,ch,14,"#f5f8fd","#dfe7f2");font(28,true);x.fillStyle="#1d5fb0";x.fillText(BEG_DAYS[i],x0+cw/2-x.measureText(BEG_DAYS[i]).width/2,y+38);
+        ks.forEach(function(k,j){var c3=TC[k],n=BEG_TYPE[k][1];rr(x0+6,y+54+j*44,cw-12,38,19,c3[1]);font(22,true);x.fillStyle=c3[2];x.fillText(n,x0+cw/2-x.measureText(n).width/2,y+54+j*44+27)});
+      });
+      y+=ch;
+      head("4주 동안 이렇게 늘려 가세요 (예시)");
+      G.weeks.forEach(function(w,i){
+        if(on){font(28,true);x.fillStyle="#1d5fb0";x.fillText((i+1)+"주차",PAD,y+28)}
+        w.forEach(function(v){if(on){x.beginPath();x.arc(PAD+150,y+16,9,0,Math.PI*2);x.fillStyle=TC[v[0]][0];x.fill()}text(BEG_TYPE[v[0]][1]+" "+v[1],26,false,"#1a2b45",PAD+170,IN-170,1.5)});
+        y+=14;if(on&&i<3){x.fillStyle="#dfe7f2";x.fillRect(PAD,y-8,IN,2)}
+      });
+    }
+    if(P.rows.length){y+=24;panel("#fdeeee",null,24,function(){text("이럴 때는 멈추세요",28,true,"#8a211d",PAD+28,IN-56,1.4);text(BEG_STOP,26,false,"#8a211d",PAD+28,IN-56)})}
+    y+=26;
+    text(CENTER.name+" · "+CENTER.tel+" ("+CENTER.hours+")",24,false,"#48586f");
+    text("지침에 따른 일반적인 운동 권고이며 진단이나 치료를 대신하지 않습니다. undong.primarycare.kr",22,false,"#48586f");
+    return y+PAD-10;
+  }
+  c.width=W;c.height=10;var H=Math.ceil(run(false));c.height=H;x.fillStyle="#ffffff";x.fillRect(0,0,W,H);x.textBaseline="alphabetic";run(true);
+  return c;
+}
+function begSave(P,slot,btn){
+  btn.disabled=true;
+  var ready=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('700 30px "Noto Sans KR"'),document.fonts.load('400 30px "Noto Sans KR"')]).catch(function(){}):Promise.resolve();
+  ready.then(function(){
+    var c=begImage(P),url=c.toDataURL("image/png"),d=new Date(),name="내 맞춤 운동 안내 "+d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+".png";
+    var row=mk("div",{"class":"bshot-b"},[mk("a",{"class":"btn",id:"beg-dl",href:url,download:name,text:"사진 내려받기"})]),close=mk("button",{type:"button","class":"mini",text:"닫기"});
+    close.addEventListener("click",function(){slot.hidden=true;slot.textContent="";btn.focus()});
+    slot.textContent="";
+    slot.appendChild(mk("p",{"class":"bshot-t",text:"결과를 사진 한 장으로 만들었습니다. 아래 단추를 누르거나, 휴대폰에서는 사진을 길게 눌러 저장하세요."}));
+    slot.appendChild(mk("img",{src:url,alt:"내 맞춤 운동 안내를 한 장으로 정리한 사진",id:"beg-img"}));
+    slot.appendChild(row);
+    slot.appendChild(mk("p",{"class":"bshot-n",text:"사진은 이 기기 안에서만 만들어지며, 어디에도 보내지거나 저장되지 않습니다."}));
+    /* 휴대폰에서는 카카오톡 같은 다른 앱으로 바로 보낼 수 있게 */
+    if(navigator.canShare&&c.toBlob)c.toBlob(function(b){
+      var f;try{f=new File([b],name,{type:"image/png"})}catch(e){return}
+      if(!navigator.canShare({files:[f]}))return;
+      var sb=mk("button",{type:"button","class":"mini",id:"beg-share",text:"다른 앱으로 보내기"});
+      sb.addEventListener("click",function(){navigator.share({files:[f],title:"내 맞춤 운동 안내"}).catch(function(){})});
+      row.appendChild(sb);row.appendChild(close);
+    },"image/png");
+    row.appendChild(close);
+    slot.hidden=false;slot.setAttribute("tabindex","-1");try{slot.focus({preventScroll:true});slot.scrollIntoView({block:"nearest"})}catch(e){}
+  }).catch(function(){
+    slot.textContent="";slot.appendChild(mk("p",{"class":"bshot-t",text:"사진을 만들지 못했습니다. ‘인쇄하기’를 눌러 인쇄하거나 PDF로 저장해 주세요."}));slot.hidden=false;
+  }).then(function(){btn.disabled=false});
 }
 /* ---------- 화면을 다시 불러올 때 답 되살리기(값을 하나씩 확인해서 받는다) ---------- */
 function begRestore(s){
@@ -1063,8 +1448,9 @@ var BEG_SRC=[
  {t:"노쇠: K-FRAIL(한국어판 FRAIL 설문). 0점 건강, 1~2점 노쇠 전 단계, 3~5점 노쇠.",links:[["검증 논문","https://pmc.ncbi.nlm.nih.gov/articles/PMC4855093"]]},
  {t:"근감소: SARC-F 설문. 4점 이상이면 근감소를 의심합니다.",links:[["설문 논문","https://pubmed.ncbi.nlm.nih.gov/27066316/"]]},
  {t:"낙상: 미국 질병통제예방센터(CDC) STEADI의 핵심 질문 3개. 하나라도 '예'면 낙상 위험이 높다고 봅니다.",links:[["CDC 안내","https://www.cdc.gov/steadi/media/pdfs/steadi-pocketguide-508.pdf"]]},
- {t:"통증: 숫자통증척도(NRS, 0~10점)."},
+ {t:"통증: 숫자통증척도(NRS, 0~10점). 눈금의 ‘조심’(4~6점)과 ‘심함’(7점 이상)은 이 화면이 안내를 나누는 기준입니다."},
  {t:"운동량 기준: 질병관리청 국가건강정보포털과 보건복지부 '한국인을 위한 신체활동 지침서'.",links:[["노인 운동",KDCA+"6758"],["운동",KDCA+"5293"],["고혈압",KDCA+"5303"],["당뇨병",KDCA+"6966"],["이상지질혈증",KDCA+"6715"],["비만",KDCA+"6694"],["골관절염",KDCA+"1988"],["요통",KDCA+"3796"]]},
+ {plan:true,t:"일주일 운동표와 4주 계획: 위 운동량 기준을 요일과 주차에 나눠 놓은 예시입니다. 걷기 10분부터 시작하기, 근력 운동을 1~2세트부터 늘리기, 한 발 서기를 5초씩 2번에서 30초씩 4번까지 늘리기는 질병관리청 ‘노인 운동’을, 같은 부위 근력 운동 사이에 하루 이상 쉬기는 질병관리청 ‘운동’을 따랐습니다. 주마다 늘리는 양은 센터 운동처방사의 실무 기준입니다.",links:[["노인 운동",KDCA+"6758"],["운동",KDCA+"5293"]]},
  {t:"몸 상태 결과(노쇠·근감소·낙상·통증)를 운동 안내로 옮기는 부분은 센터 운동처방사의 실무 기준이며, 검증된 판정 공식은 아닙니다."},
  {t:"PAR-Q+는 문항을 고치거나 일부만 쓸 수 없는 설문이라 이 화면에는 넣지 않았습니다. 필요하면 공식 양식(eparmedx.com)을 함께 쓰세요."}];
 begRender();
