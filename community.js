@@ -419,18 +419,46 @@ function loadComments(p,box){
       el("div",{"class":"cm-cmeta"},[el("b",{text:shown(c)}),el("span",{text:fmt(c.at)}),
         (c.mid===ME.mid||admin)?el("button",{type:"button","class":"cm-link",text:"삭제",on:{click:function(){if(confirm("이 댓글을 지웁니다."))DB.delComment(p.id,c.id).then(function(){loadComments(p,box)}).catch(function(e){fail(e,note)})}}}):null]),
       el("p",{"class":"cm-ctext",text:c.text})])]))});
-    var inp=el("input",{type:"text","class":"cm-in",maxlength:"500","aria-label":"댓글 쓰기",placeholder:"댓글을 적어 주세요."}),b=el("button",{type:"button","class":"btn sm",text:"댓글 달기"});
+    var inp=el("input",{type:"text","class":"cm-in","aria-label":"댓글 쓰기",placeholder:"댓글을 적어 주세요."}),b=el("button",{type:"button","class":"btn sm",text:"댓글 달기"});
     function send(){var t=inp.value.trim();if(!t||rough(note,[t]))return;b.disabled=true;say("",false,note);DB.addComment(p.id,t).then(function(){loadComments(p,box)}).catch(function(e){b.disabled=false;fail(e,note)})}
     b.addEventListener("click",send);inp.addEventListener("keydown",function(e){if(e.key==="Enter")send()});
-    box.appendChild(el("div",{"class":"cm-crow"},[inp,b]));box.appendChild(note);
+    box.appendChild(el("div",{"class":"cm-crow"},[inp,b]));box.appendChild(counter(inp,LIM.cmt,true));box.appendChild(note);
   }).catch(fail);
+}
+
+/* 글자 수 제한. 공지만 길게 쓸 수 있다(저장소 규칙 firestore.rules도 같은 수를 쓴다). RULE0은 예전 규칙이 공지에 허용하던 길이 */
+var LIM={title:50,talk:1000,notice:5000,cert:300,cmt:500,RULE0:2000},CNT=0;
+function num(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+/* 글자 수 안내: 칸 아래에 "N자까지 쓸 수 있습니다. 지금 n자입니다."를 적고 칠 때마다 고친다.
+   다 채우면 더 쓸 수 없다고 알리고, 붙여 넣은 글이 길어서 뒷부분이 잘렸을 때도 알린다.
+   quiet를 주면(한마디, 댓글) 제한의 80%를 넘기 전에는 보이지 않는다 */
+function counter(inp,max,quiet){
+  var box=el("p",{"class":"cm-cnt",id:"cm-cnt-"+(++CNT)}),cut=false;
+  function show(){
+    var n=inp.value.length,full=n>=max;
+    if(!full)cut=false;
+    box.hidden=!!quiet&&n<max*0.8;
+    box.className="cm-cnt"+(full?" full":"");
+    box.textContent=cut?"붙여 넣은 글이 길어서 뒷부분이 잘렸습니다. "+num(max)+"자까지만 들어갑니다.":
+      full?num(max)+"자를 모두 채웠습니다. 더 쓸 수 없습니다.":num(max)+"자까지 쓸 수 있습니다. 지금 "+num(n)+"자입니다.";
+  }
+  inp.setAttribute("maxlength",String(max));inp.setAttribute("aria-describedby",box.id);
+  inp.addEventListener("input",show);
+  inp.addEventListener("paste",function(e){
+    var t="";try{t=(e.clipboardData||window.clipboardData).getData("text")||""}catch(x){}
+    t=t.replace(/\r\n?/g,"\n");if(inp.tagName==="INPUT")t=t.replace(/\n/g,"");
+    var sel=Math.abs((inp.selectionEnd||0)-(inp.selectionStart||0));
+    if(inp.value.length-sel+t.length>max){cut=true;setTimeout(show,0)}
+  });
+  show();
+  return box;
 }
 
 /* 글쓰기(이야기, 공지): 제목과 내용 */
 function writeView(main){
   var notice=SUB==="notice",note=slot();
-  var title=el("input",{type:"text","class":"cm-in",id:"cm-title",maxlength:"50",placeholder:notice?"공지 제목":"예) 무릎이 아플 때 어떤 운동을 하세요?"});
-  var ta=el("textarea",{"class":"cm-in",id:"cm-text",rows:notice?"12":"8",maxlength:notice?"2000":"1000",placeholder:notice?"참여자에게 알릴 내용을 적어 주세요.":"운동하면서 궁금한 점이나 경험을 나눠 보세요."});
+  var title=el("input",{type:"text","class":"cm-in",id:"cm-title",placeholder:notice?"공지 제목":"예) 무릎이 아플 때 어떤 운동을 하세요?"});
+  var ta=el("textarea",{"class":"cm-in",id:"cm-text",rows:notice?"12":"8",placeholder:notice?"참여자에게 알릴 내용을 적어 주세요.":"운동하면서 궁금한 점이나 경험을 나눠 보세요."});
   var go=el("button",{type:"button","class":"btn",id:"cm-post",text:notice?"공지 올리기":"글 올리기"});
   go.addEventListener("click",function(){
     var t=title.value.trim(),x=ta.value.trim(),p;
@@ -441,13 +469,18 @@ function writeView(main){
       addLocal(id,p);MSG={text:"올렸습니다.",bad:false};VIEW={mode:"list"};FOCUS_ID=null;GO_TOP=true;
       if(history.state&&history.state.cmv){try{history.back();return}catch(e){}}
       draw();afterList();
-    }).catch(function(e){go.disabled=false;fail(e,note)}).then(function(){busy=false});
+    }).catch(function(e){
+      go.disabled=false;
+      /* 긴 공지를 받아 주는 새 규칙이 아직 저장소에 게시되지 않았을 때 */
+      if(notice&&e&&e.code==="permission-denied"&&x.length>LIM.RULE0){console.error(e);say(num(LIM.RULE0)+"자를 넘는 공지는 Firebase에 새 규칙을 게시한 뒤에 올릴 수 있습니다. 규칙을 게시하고 ‘공지 올리기’를 다시 눌러 주세요.",true,note)}
+      else fail(e,note);
+    }).then(function(){busy=false});
   });
   main.appendChild(el("button",{type:"button","class":"cm-back",on:{click:goList}},[icon("back"),"목록으로"]));
   main.appendChild(el("div",{"class":"cm-write"},[
     el("h3",{text:notice?"공지 쓰기":"이야기 쓰기"}),
-    el("label",{"for":"cm-title","class":"cm-lab",text:"제목"}),title,
-    el("label",{"for":"cm-text","class":"cm-lab",text:"내용"}),ta,
+    el("label",{"for":"cm-title","class":"cm-lab",text:"제목"}),title,counter(title,LIM.title),
+    el("label",{"for":"cm-text","class":"cm-lab",text:"내용"}),ta,counter(ta,notice?LIM.notice:LIM.talk),
     notice?null:shortRule(),note,
     el("div",{"class":"cm-wbtns"},[el("button",{type:"button","class":"cm-ghost",text:"취소",on:{click:goList}}),go])]));
 }
@@ -455,9 +488,9 @@ function writeView(main){
 /* 글 수정: 내가 쓴 글만. 이야기·공지는 제목과 내용, 운동 인증은 한마디(사진은 그대로) */
 function editView(main,p){
   var cert=p.type==="cert",note=slot(),title=null;
-  var ta=el("textarea",{"class":"cm-in",id:"cm-text",rows:cert?"3":"8",maxlength:cert?"300":p.type==="notice"?"2000":"1000"});
+  var ta=el("textarea",{"class":"cm-in",id:"cm-text",rows:cert?"3":p.type==="notice"?"12":"8"});
   ta.value=p.text||"";
-  if(!cert){title=el("input",{type:"text","class":"cm-in",id:"cm-title",maxlength:"50"});title.value=p.title||String(p.text||"").trim().split("\n")[0].slice(0,50)}
+  if(!cert){title=el("input",{type:"text","class":"cm-in",id:"cm-title"});title.value=p.title||String(p.text||"").trim().split("\n")[0].slice(0,LIM.title)}
   var go=el("button",{type:"button","class":"btn",id:"cm-save",text:"수정한 글 저장"});
   function back(){if(history.state&&history.state.cmv==="edit"){try{history.back();return}catch(e){}}VIEW={mode:"read",id:p.id};draw();topOfMain()}
   go.addEventListener("click",function(){
@@ -473,8 +506,8 @@ function editView(main,p){
   main.appendChild(el("button",{type:"button","class":"cm-back",on:{click:back}},[icon("back"),"글로 돌아가기"]));
   main.appendChild(el("div",{"class":"cm-write"},[
     el("h3",{text:cert?"운동 인증 수정":p.type==="notice"?"공지 수정":"글 수정"}),
-    cert?null:el("label",{"for":"cm-title","class":"cm-lab",text:"제목"}),title,
-    el("label",{"for":"cm-text","class":"cm-lab",text:cert?"한마디":"내용"}),ta,
+    cert?null:el("label",{"for":"cm-title","class":"cm-lab",text:"제목"}),title,cert?null:counter(title,LIM.title),
+    el("label",{"for":"cm-text","class":"cm-lab",text:cert?"한마디":"내용"}),ta,counter(ta,cert?LIM.cert:p.type==="notice"?LIM.notice:LIM.talk),
     cert?el("p",{"class":"cm-note",text:p.hasPhoto?"사진은 그대로 남습니다. 사진을 바꾸려면 글을 지우고 다시 올려 주세요.":"한마디를 비워 두면 ‘오늘 운동했어요!’로 올라갑니다."}):null,
     note,el("div",{"class":"cm-wbtns"},[el("button",{type:"button","class":"cm-ghost",text:"취소",on:{click:back}}),go])]));
 }
@@ -498,7 +531,7 @@ function shrink(file){
 }
 /* 운동 인증: 한 번에 남긴다. 한마디가 제목이 된다 */
 function certBox(){
-  var ta=el("textarea",{"class":"cm-in",id:"cm-text",rows:"2",maxlength:"300","aria-label":"운동 인증 한마디",placeholder:"오늘 한 운동을 한마디로 남겨 보세요. 안 적어도 됩니다."});
+  var ta=el("textarea",{"class":"cm-in",id:"cm-text",rows:"2","aria-label":"운동 인증 한마디",placeholder:"오늘 한 운동을 한마디로 남겨 보세요. 안 적어도 됩니다."});
   var file=el("input",{type:"file",id:"cm-file",accept:"image/*","class":"cm-file"}),photo=null,prev=el("div",{"class":"cm-prev"}),note=slot();
   var go=el("button",{type:"button","class":"btn",id:"cm-post"},[icon("stamp"),"오늘 운동했어요"]);
   file.addEventListener("change",function(){
@@ -517,7 +550,7 @@ function certBox(){
     }).catch(function(e){go.disabled=false;fail(e,note)}).then(function(){busy=false});
   });
   return el("div",{"class":"cm-cert"},[
-    el("h4",{text:"오늘 운동을 인증해 보세요"}),ta,
+    el("h4",{text:"오늘 운동을 인증해 보세요"}),ta,counter(ta,LIM.cert,true),
     el("div",{"class":"cm-certrow"},[el("div",{"class":"cm-pick"},[file,el("label",{"for":"cm-file"},[icon("camera"),"사진 붙이기"])]),go]),
     note,prev,el("p",{"class":"cm-note",text:"사진은 붙이지 않아도 됩니다. 붙일 때는 다른 사람 얼굴이나 개인정보(약 봉투, 진료 기록 등)가 보이지 않게 찍어 주세요."})]);
 }

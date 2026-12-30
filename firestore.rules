@@ -34,12 +34,15 @@ service cloud.firestore {
     }
     match /posts/{id} {
       allow read: if isMember();
+      // 글 길이: 공지는 5,000자까지, 나머지는 2,000자까지(화면에서는 이야기 1,000자, 한마디 300자로 더 짧게 받는다)
       allow create: if isMember()
         && request.resource.data.mid == mine().mid
         && request.resource.data.name == mine().name
         && request.resource.data.type in ['talk', 'cert', 'notice']
         && (request.resource.data.type != 'notice' || isAdmin())
-        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && request.resource.data.text is string
+        && (request.resource.data.text.size() <= 2000
+            || (request.resource.data.type == 'notice' && request.resource.data.text.size() <= 5000))
         && (request.resource.data.hasPhoto == false || request.resource.data.type == 'cert');
       // 응원·댓글 수·신고는 참여자 누구나, 제목과 내용은 글쓴이만 고칠 수 있다(관리자는 모두)
       allow update: if isAdmin()

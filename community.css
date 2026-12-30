@@ -143,6 +143,10 @@
 textarea.cm-in{display:block;resize:vertical;min-height:4.4em;line-height:1.7}
 .cm-lab{display:block;margin:24px 0 9px;font-weight:700}
 .cm-note{margin:12px 0 0;font-size:.88rem;line-height:1.75;color:var(--sub)}
+/* 글자 수 안내(칸 바로 아래) */
+.cm-cnt{margin:10px 2px 0;font-size:.86rem;line-height:1.7;color:var(--sub)}
+.cm-cnt.full{color:#a13a00;font-weight:700}
+.cm-cnt[hidden]{display:none}
 .cm-link{border:0;background:none;padding:2px;color:var(--navy);font:inherit;font-size:.86rem;text-decoration:underline;cursor:pointer}
 .cm-crow{display:flex;gap:10px;margin-top:14px}
 .cm-crow .cm-in{flex:1 1 auto;min-width:0}
