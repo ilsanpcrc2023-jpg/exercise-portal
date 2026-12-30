@@ -9,7 +9,7 @@
 "use strict";
 var CFG={apiKey:"AIzaSyD1G9rrx-bpBptXWTNbumcy9AJwK9zPqdw",authDomain:"exercise-portal.firebaseapp.com",projectId:"exercise-portal",storageBucket:"exercise-portal.firebasestorage.app",messagingSenderId:"518311633045",appId:"1:518311633045:web:4155cc8585d3669b453b9c"};
 var SDK="https://www.gstatic.com/firebasejs/10.12.2/";
-var CM_ON=false; /* true로 바꾸면 모든 방문자에게 커뮤니티 입구가 보인다. 그 전에는 주소 끝에 ?community=1 을 붙여야 보인다 */
+var CM_ON=true;  /* 모든 방문자에게 커뮤니티 입구를 보인다(2026-12-30 공개). false로 바꾸면 주소 끝에 ?community=1 을 붙였을 때만 보인다 */
 var PAGE=40;     /* 운동 인증 목록을 한 번에 불러오는 글 수 */
 var root=document.getElementById("cm"),sideBtn=document.getElementById("tab-cm"),headBtn=document.getElementById("cm-open");
 if(!root||!sideBtn)return;

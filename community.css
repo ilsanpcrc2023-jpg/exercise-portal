@@ -252,6 +252,7 @@ textarea.cm-in{display:block;resize:vertical;min-height:4.4em;line-height:1.7}
 @keyframes cm-pop{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes cm-thump{0%{transform:rotate(-12deg) scale(1.9);opacity:0}60%{transform:rotate(-12deg) scale(.92);opacity:1}100%{transform:rotate(-12deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.cm-like.pop,.cm-day.thump .cm-stamp{animation:none}}
+@media print{.cm-side{display:none}} /* 종이에 찍을 때는 화면 옆 세로 탭이 쪽마다 따라 나오지 않게 */
 
 @media (max-width:640px){
   .cm-title{font-size:1.7rem}
