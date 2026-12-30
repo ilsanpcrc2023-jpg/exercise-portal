@@ -41,7 +41,13 @@ service cloud.firestore {
         && (request.resource.data.type != 'notice' || isAdmin())
         && request.resource.data.text is string && request.resource.data.text.size() <= 2000
         && (request.resource.data.hasPhoto == false || request.resource.data.type == 'cert');
-      allow update: if isAdmin() || (isMember() && onlyChanges(['likes', 'nc', 'reported']));
+      // 응원·댓글 수·신고는 참여자 누구나, 제목과 내용은 글쓴이만 고칠 수 있다(관리자는 모두)
+      allow update: if isAdmin()
+        || (isMember() && onlyChanges(['likes', 'nc', 'reported']))
+        || (isMember() && resource.data.mid == mine().mid
+            && onlyChanges(['title', 'text', 'editedAt'])
+            && request.resource.data.title is string && request.resource.data.title.size() <= 100
+            && request.resource.data.text is string && request.resource.data.text.size() <= 2000);
       allow delete: if isAdmin() || (isMember() && resource.data.mid == mine().mid);
 
       match /comments/{cid} {

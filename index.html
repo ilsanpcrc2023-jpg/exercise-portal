@@ -24,7 +24,7 @@ a{color:var(--navy)}
 @media (max-width:640px){.wrap{padding:0 16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="community.css?v=1230a">
+<link rel="stylesheet" href="community.css?v=1230b">
 </head>
 <body>
 
@@ -1132,7 +1132,7 @@ function begRender(){
 /* ---------- 결과 화면 ----------
    위에서부터: 판정 → 한눈에 보기(점수 눈금, 운동 요약, 저장·인쇄) → 운동별로 자세히(접었다 펴기, 따라 할 영상)
    → 일주일 운동표·4주 계획(예시) → 꼭 지켜 주세요(지킬 점과 멈출 때를 뒤에 모음) → 더 볼 자료 → 센터 문의 → 근거 */
-var BEG_PLAN_ON=false; /* 일주일 운동표와 4주 계획(예시)을 모든 방문자에게 보일지. 운동처방사가 숫자를 확인하기 전에는 주소 끝에 ?plan=1 을 붙였을 때만 보인다 */
+var BEG_PLAN_ON=true; /* 일주일 운동표와 4주 계획(예시)을 모든 방문자에게 보일지. 센터 운동처방사가 숫자를 확인한 뒤(2026-12-30) 켰다. 끄면 주소 끝에 ?plan=1 을 붙였을 때만 보인다 */
 function begPlanOn(){return BEG_PLAN_ON||/[?&]plan=1/.test(location.search)}
 var BEG_TYPE={aero:["유","유산소"],str:["근","근력"],bal:["균","균형"],flex:["스","스트레칭"]};
 var BEG_DAYS=["월","화","수","목","금","토","일"];
@@ -1475,7 +1475,7 @@ if(hot){try{hot.snapshot(function(){return{F:F,ask:$("ask-input").value,tab:TAB}
 /* 내보내기에는 지금 걸러 둔 화면과 상관없이 전체 자료와 주소가 들어가게 한다 */
 addEventListener("claude:export",function(e){try{e.detail.setRows("#cats",ITEMS.map(function(it){return{"분류":catName(it.cat),"구분":it.sub,"제목":it.t,"설명":it.d,"대상":it.aud==="s"?"종사자":"환자·보호자, 종사자","건강 상태":it.cond.join(", "),"자료 형태":it.type,"주소":it.url||STATE_LABEL[it.st]}}))}catch(_){}});
 </script>
-<script src="words.js?v=1230a"></script>
-<script src="community.js?v=1230a"></script>
+<script src="words.js?v=1230b"></script>
+<script src="community.js?v=1230b"></script>
 </body>
 </html>

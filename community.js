@@ -72,7 +72,7 @@ function fireDB(){
     });
   }
   function ms(t){return t&&t.toMillis?t.toMillis():0}
-  function post(d){var x=d.data();return{id:d.id,mid:x.mid,name:x.name,deco:x.deco||"",type:x.type,title:x.title||"",text:x.text||"",hasPhoto:!!x.hasPhoto,likes:x.likes||[],nc:x.nc||0,reported:!!x.reported,at:ms(x.at)}}
+  function post(d){var x=d.data();return{id:d.id,mid:x.mid,name:x.name,deco:x.deco||"",type:x.type,title:x.title||"",text:x.text||"",hasPhoto:!!x.hasPhoto,likes:x.likes||[],nc:x.nc||0,reported:!!x.reported,at:ms(x.at),edited:ms(x.editedAt)}}
   function where(field,value){return F.getDocs(F.query(F.collection(db,"posts"),F.where(field,"==",value))).then(function(s){return s.docs.map(post)})}
   function readMe(){
     var u=auth.currentUser;if(!u)return Promise.resolve(null);
@@ -110,6 +110,8 @@ function fireDB(){
       var first=p.photo?F.setDoc(F.doc(db,"photos",ref.id),{mid:me.mid,data:p.photo}):Promise.resolve();
       return first.then(function(){return F.setDoc(ref,{mid:me.mid,name:me.name,deco:me.deco,type:p.type,title:p.title||"",text:p.text,hasPhoto:!!p.photo,likes:[],nc:0,reported:false,at:F.serverTimestamp()})}).then(function(){return ref.id});
     },
+    /* 내가 쓴 글 수정: 제목과 내용만 바꾼다(사진, 응원, 댓글은 그대로) */
+    editPost:function(id,p){return F.updateDoc(F.doc(db,"posts",id),{title:p.title||"",text:p.text,editedAt:F.serverTimestamp()})},
     photo:function(id){return F.getDoc(F.doc(db,"photos",id)).then(function(s){return s.exists()?s.data().data:null})},
     delPost:function(id){return F.deleteDoc(F.doc(db,"posts",id)).then(function(){return F.deleteDoc(F.doc(db,"photos",id)).catch(function(){})})},
     like:function(id,on){return F.updateDoc(F.doc(db,"posts",id),{likes:on?F.arrayUnion(me.mid):F.arrayRemove(me.mid)})},
@@ -180,7 +182,7 @@ function loadMine(){return DB.mine().then(function(m){MINE=m}).catch(function(e)
 function reload(){return Promise.all([loadTab(SUB,true),loadMine()])}
 /* 방금 올린 글은 다시 불러오지 않고 목록 맨 위에 끼워 넣는다 */
 function addLocal(id,p){
-  var x={id:id,mid:ME.mid,name:ME.name,deco:ME.deco,type:p.type,title:p.title||"",text:p.text||"",hasPhoto:!!p.photo,likes:[],nc:0,reported:false,at:Date.now()};
+  var x={id:id,mid:ME.mid,name:ME.name,deco:ME.deco,type:p.type,title:p.title||"",text:p.text||"",hasPhoto:!!p.photo,likes:[],nc:0,reported:false,at:Date.now(),edited:0};
   if(L[p.type].ok)L[p.type].items.unshift(x);if(MINE)MINE.push(x);
 }
 
@@ -205,6 +207,7 @@ function afterList(){if(GO_TOP){GO_TOP=false;topOfMain();return}window.scrollTo(
 function pushView(v){VIEW=v;try{history.pushState({cmv:v.mode,id:v.id||null},"")}catch(e){}}
 function openPost(id){MSG=null;LIST_Y=window.scrollY;FOCUS_ID=id;pushView({mode:"read",id:id});draw();topOfMain();var t=document.getElementById("cm-vt");if(t)t.focus({preventScroll:true})}
 function openWrite(){MSG=null;LIST_Y=window.scrollY;FOCUS_ID=null;pushView({mode:"write"});draw();topOfMain();var t=document.getElementById("cm-title");if(t)t.focus({preventScroll:true})}
+function openEdit(id){MSG=null;pushView({mode:"edit",id:id});draw();topOfMain();var t=document.getElementById("cm-title")||document.getElementById("cm-text");if(t)t.focus({preventScroll:true})}
 function goList(){VIEW={mode:"list"};if(history.state&&history.state.cmv){try{history.back();return}catch(e){}}draw();afterList()}
 function setSub(k){
   MSG=null;SUB=k;VIEW={mode:"list"};FOCUS_ID=null;if(history.state&&history.state.cmv){try{history.replaceState(null,"")}catch(e){}}
@@ -215,7 +218,7 @@ function setSub(k){
 }
 window.addEventListener("popstate",function(e){
   if(!ME)return;var s=e.state;
-  VIEW=s&&s.cmv==="read"&&findPost(s.id)?{mode:"read",id:s.id}:s&&s.cmv==="write"?{mode:"write"}:{mode:"list"};
+  VIEW=s&&(s.cmv==="read"||s.cmv==="edit")&&findPost(s.id)?{mode:s.cmv,id:s.id}:s&&s.cmv==="write"?{mode:"write"}:{mode:"list"};
   draw();if(VIEW.mode==="list")afterList();else topOfMain();
 });
 
@@ -260,7 +263,11 @@ function drawJoin(){
     el("label",{"for":"cm-code","class":"cm-lab",text:"센터에서 받은 참여 코드"}),code,
     el("div",{"class":"cm-agree"},[agree,el("label",{"for":"cm-agree"},[
       el("b",{text:"개인정보 수집·이용 안내 "}),
-      "커뮤니티에서는 센터에 등록된 이름, 직접 쓴 글과 댓글, 운동 인증 사진을 저장합니다. 참여자끼리 소통하고 센터가 운동 참여를 확인하는 데만 쓰며, 프로그램이 끝나거나 삭제를 요청하시면 지웁니다. 저장에는 Google Firebase를 사용합니다. 동의하지 않으셔도 운동 자료는 그대로 보실 수 있습니다. 위 내용에 동의합니다."])]),
+      el("span",{text:"커뮤니티에서는 센터에 등록된 이름, 직접 쓴 글과 댓글, 운동 인증 사진을 저장합니다. "}),
+      el("span",{text:"참여자끼리 소통하고 센터가 운동 참여를 확인하는 데만 쓰며, 프로그램이 끝나거나 삭제를 요청하시면 지웁니다. "}),
+      el("span",{text:"저장에는 Google Firebase를 사용합니다. "}),
+      el("span",{text:"동의하지 않으셔도 운동 자료는 그대로 보실 수 있습니다. "}),
+      el("b",{text:"위 내용에 동의합니다."})])]),
     go,el("p",{id:"cm-msg","class":"cm-msg",role:"status"}),
     el("p",{"class":"cm-note",text:"코드를 잊으셨으면 센터("+C.tel+")로 문의해 주세요."})
   ]);
@@ -269,12 +276,13 @@ function drawJoin(){
 
 /* ---------- 들어온 뒤 ---------- */
 function drawHome(){
-  var admin=ME.role==="admin",main=el("div",{"class":"cm-main",id:"cm-main"}),p=VIEW.mode==="read"?findPost(VIEW.id):null;
+  var admin=ME.role==="admin",main=el("div",{"class":"cm-main",id:"cm-main"}),p=(VIEW.mode==="read"||VIEW.mode==="edit")?findPost(VIEW.id):null;
   if(SUB==="admin"&&!admin)SUB="notice";
   main.appendChild(el("div",{"class":"cm-subs",role:"tablist","aria-label":"커뮤니티 메뉴"},SUBS.concat(admin?[["admin","관리","tools"]]:[]).map(function(s){
     return el("button",{type:"button",role:"tab","aria-selected":SUB===s[0]?"true":"false","data-sub":s[0],on:{click:function(){setSub(s[0])}}},[icon(s[2]),s[1]])})));
   main.appendChild(el("p",{id:"cm-msg","class":"cm-msg"+(MSG&&MSG.bad?" bad":""),role:"status",text:MSG?MSG.text:""}));
-  if(p)readView(main,p);
+  if(p&&VIEW.mode==="edit"&&p.mid===ME.mid)editView(main,p);
+  else if(p){VIEW={mode:"read",id:p.id};readView(main,p)}
   else if(VIEW.mode==="write"&&(SUB==="talk"||(SUB==="notice"&&admin)))writeView(main);
   else{VIEW={mode:"list"};if(SUB==="admin")adminView(main);else listView(main)}
   root.appendChild(el("div",{"class":"cm-grid"},[hello(),stampCard(),main,rulesCard()]));
@@ -362,14 +370,30 @@ function rowItem(p){
   return el("li",null,[b]);
 }
 
+/* 글 내용: 줄마다 문단으로 나눠 사이를 띄운다. 빈 줄을 넣은 곳은 더 띄우고, ■로 시작하는 줄은 작은 제목으로 굵게 보인다 */
+/* 줄이 어색한 자리에서 나뉘지 않게, 보이지 않는 이음 글자(U+2060)를 끼운다. 화면에만 쓰고 저장된 글은 그대로 둔다.
+   닫는 따옴표·괄호 바로 뒤의 조사(‘글쓰기’를), 전화번호의 줄표(031-931-4112), 물결표 뒤(8시~오후 5시) */
+function tidy(line){
+  return String(line).replace(/([’”」』)\]])(?=[가-힣])/g,"$1\u2060").replace(/(\d-)(?=\d)/g,"$1\u2060").replace(/([~∼〜])(?=[^\s])/g,"$1\u2060");
+}
+function bodyOf(text){
+  var box=el("div",{"class":"cm-text"}),gap=false;
+  String(text).split("\n").forEach(function(line){
+    if(!line.trim()){gap=true;return}
+    var head=/^\s*■/.test(line),q=el("p",{text:tidy(line)}),c=[];
+    if(head)c.push("h");if((gap||head)&&box.firstChild)c.push("gap");if(c.length)q.className=c.join(" ");
+    box.appendChild(q);gap=false;
+  });
+  return box;
+}
 /* 글 화면: 눌러 들어와야 내용이 보인다 */
 function readView(main,p){
   var admin=ME.role==="admin",mine=p.mid===ME.mid,art=el("article",{"class":"cm-view"+(p.reported?" rep":""),"data-id":p.id});
   main.appendChild(el("button",{type:"button","class":"cm-back",on:{click:goList}},[icon("back"),"목록으로"]));
   art.appendChild(el("div",{"class":"cm-vhead"},[el("span",{"class":"cm-chip type "+p.type,text:subName(p.type)}),p.reported?el("span",{"class":"cm-chip flag cm-flag",text:"신고됨 · 참여자에게 가려짐"}):null]));
   art.appendChild(el("h3",{"class":"cm-vtitle",id:"cm-vt",tabindex:"-1",text:titleOf(p)}));
-  art.appendChild(el("div",{"class":"cm-by"},[p.type==="notice"?el("span",{"class":"cm-av note","aria-hidden":"true"},[icon("megaphone")]):avatar(p),el("b",{text:shown(p)}),el("span",{text:fmt(p.at)})]));
-  if(p.text&&p.text.trim()!==titleOf(p))art.appendChild(el("p",{"class":"cm-text",text:p.text}));
+  art.appendChild(el("div",{"class":"cm-by"},[p.type==="notice"?el("span",{"class":"cm-av note","aria-hidden":"true"},[icon("megaphone")]):avatar(p),el("b",{text:shown(p)}),el("span",{text:fmt(p.at)}),p.edited?el("span",{"class":"cm-ed",text:"수정됨"}):null]));
+  if(p.text&&p.text.trim()!==titleOf(p))art.appendChild(bodyOf(p.text));
   if(p.hasPhoto){var ph=el("div",{"class":"cm-img"});art.appendChild(ph);DB.photo(p.id).then(function(d){if(d&&/^data:image\/jpeg;base64,/.test(d))ph.appendChild(el("img",{src:d,alt:shown(p)+" 님의 운동 인증 사진"}))}).catch(function(){})}
   var acts=el("div",{"class":"cm-acts"}),like=el("button",{type:"button","class":"cm-act cm-like"});
   function setLike(on){var i=p.likes.indexOf(ME.mid);if(on&&i<0)p.likes.push(ME.mid);if(!on&&i>=0)p.likes.splice(i,1);like.setAttribute("aria-pressed",p.likes.indexOf(ME.mid)>=0?"true":"false");like.textContent="👏 응원 "+p.likes.length}
@@ -379,6 +403,7 @@ function readView(main,p){
     if(confirm("이 글을 신고합니다. 바로 가려지고 센터가 확인합니다."))DB.report(p.id,true).then(function(){
       p.reported=true;if(!REP.some(function(x){return x.id===p.id}))REP.push(p);MSG={text:"신고했습니다. 센터가 확인합니다.",bad:false};if(admin)draw();else{GO_TOP=true;goList()}}).catch(fail)}}}));
   if(admin&&p.reported)acts.appendChild(el("button",{type:"button","class":"cm-act quiet",text:"다시 보이기",on:{click:function(){DB.report(p.id,false).then(function(){p.reported=false;REP=REP.filter(function(x){return x.id!==p.id});say("다시 보이게 했습니다.");draw()}).catch(fail)}}}));
+  if(mine)acts.appendChild(el("button",{type:"button","class":"cm-act quiet",id:"cm-edit",text:"수정",on:{click:function(){openEdit(p.id)}}}));
   if(mine||admin)acts.appendChild(el("button",{type:"button","class":"cm-act quiet",text:"삭제",on:{click:function(){
     if(confirm("이 글을 지웁니다. 되돌릴 수 없습니다."))DB.delPost(p.id).then(function(){forget(p.id);MSG={text:"글을 지웠습니다.",bad:false};FOCUS_ID=null;GO_TOP=true;goList()}).catch(fail)}}}));
   art.appendChild(acts);
@@ -405,7 +430,7 @@ function loadComments(p,box){
 function writeView(main){
   var notice=SUB==="notice",note=slot();
   var title=el("input",{type:"text","class":"cm-in",id:"cm-title",maxlength:"50",placeholder:notice?"공지 제목":"예) 무릎이 아플 때 어떤 운동을 하세요?"});
-  var ta=el("textarea",{"class":"cm-in",id:"cm-text",rows:"8",maxlength:"1000",placeholder:notice?"참여자에게 알릴 내용을 적어 주세요.":"운동하면서 궁금한 점이나 경험을 나눠 보세요."});
+  var ta=el("textarea",{"class":"cm-in",id:"cm-text",rows:notice?"12":"8",maxlength:notice?"2000":"1000",placeholder:notice?"참여자에게 알릴 내용을 적어 주세요.":"운동하면서 궁금한 점이나 경험을 나눠 보세요."});
   var go=el("button",{type:"button","class":"btn",id:"cm-post",text:notice?"공지 올리기":"글 올리기"});
   go.addEventListener("click",function(){
     var t=title.value.trim(),x=ta.value.trim(),p;
@@ -425,6 +450,33 @@ function writeView(main){
     el("label",{"for":"cm-text","class":"cm-lab",text:"내용"}),ta,
     notice?null:shortRule(),note,
     el("div",{"class":"cm-wbtns"},[el("button",{type:"button","class":"cm-ghost",text:"취소",on:{click:goList}}),go])]));
+}
+
+/* 글 수정: 내가 쓴 글만. 이야기·공지는 제목과 내용, 운동 인증은 한마디(사진은 그대로) */
+function editView(main,p){
+  var cert=p.type==="cert",note=slot(),title=null;
+  var ta=el("textarea",{"class":"cm-in",id:"cm-text",rows:cert?"3":"8",maxlength:cert?"300":p.type==="notice"?"2000":"1000"});
+  ta.value=p.text||"";
+  if(!cert){title=el("input",{type:"text","class":"cm-in",id:"cm-title",maxlength:"50"});title.value=p.title||String(p.text||"").trim().split("\n")[0].slice(0,50)}
+  var go=el("button",{type:"button","class":"btn",id:"cm-save",text:"수정한 글 저장"});
+  function back(){if(history.state&&history.state.cmv==="edit"){try{history.back();return}catch(e){}}VIEW={mode:"read",id:p.id};draw();topOfMain()}
+  go.addEventListener("click",function(){
+    var x=ta.value.trim(),t=cert?(x?clip(x.split("\n")[0],40):"오늘 운동했어요!"):title.value.trim();
+    if(!cert&&t.length<2){say("제목을 적어 주세요.",true,note);title.focus();return}
+    if(!cert&&!x){say("내용을 적어 주세요.",true,note);ta.focus();return}
+    if(rough(note,cert?[x]:[t,x])||busy)return;busy=true;go.disabled=true;say("저장하는 중입니다…",false,note);
+    DB.editPost(p.id,{title:t,text:x}).then(function(){p.title=t;p.text=x;p.edited=Date.now();MSG={text:"글을 수정했습니다.",bad:false};back()}).catch(function(e){
+      go.disabled=false;
+      if(e&&e.code==="permission-denied"){console.error(e);say("지금은 글을 수정할 수 없습니다. ‘나가기’를 누른 뒤 참여 코드로 다시 들어와 보시고, 그래도 안 되면 센터("+C.tel+")로 문의해 주세요.",true,note)}else fail(e,note);
+    }).then(function(){busy=false});
+  });
+  main.appendChild(el("button",{type:"button","class":"cm-back",on:{click:back}},[icon("back"),"글로 돌아가기"]));
+  main.appendChild(el("div",{"class":"cm-write"},[
+    el("h3",{text:cert?"운동 인증 수정":p.type==="notice"?"공지 수정":"글 수정"}),
+    cert?null:el("label",{"for":"cm-title","class":"cm-lab",text:"제목"}),title,
+    el("label",{"for":"cm-text","class":"cm-lab",text:cert?"한마디":"내용"}),ta,
+    cert?el("p",{"class":"cm-note",text:p.hasPhoto?"사진은 그대로 남습니다. 사진을 바꾸려면 글을 지우고 다시 올려 주세요.":"한마디를 비워 두면 ‘오늘 운동했어요!’로 올라갑니다."}):null,
+    note,el("div",{"class":"cm-wbtns"},[el("button",{type:"button","class":"cm-ghost",text:"취소",on:{click:back}}),go])]));
 }
 
 /* 사진을 올리기 전에 작게 줄인다(긴 쪽 900px에서 시작, 글자 수 20만 자 안쪽이 될 때까지) */
