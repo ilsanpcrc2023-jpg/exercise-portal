@@ -121,7 +121,9 @@ function fireDB(){
     delComment:function(id,cid){return F.deleteDoc(F.doc(db,"posts",id,"comments",cid)).then(function(){return F.updateDoc(F.doc(db,"posts",id),{nc:F.increment(-1)})})},
     codes:function(){return F.getDocs(F.collection(db,"codes")).then(function(s){return s.docs.map(function(d){var x=d.data();return{code:d.id,mid:x.mid,name:x.name,role:x.role||"member",used:!!x.uid,disabled:x.disabled===true}})})},
     addCode:function(name,role){var code=rnd(8);return F.setDoc(F.doc(db,"codes",code),{name:name,role:role==="admin"?"admin":"member",mid:rnd(12),disabled:false}).then(function(){return code})},
-    setDisabled:function(code,on){return F.updateDoc(F.doc(db,"codes",code),{disabled:!!on})}
+    setDisabled:function(code,on){return F.updateDoc(F.doc(db,"codes",code),{disabled:!!on})},
+    /* 코드 삭제: 그 코드로는 다시 들어올 수 없다. 그 사람이 쓴 글과 댓글은 건드리지 않는다 */
+    delCode:function(code){return F.deleteDoc(F.doc(db,"codes",code))}
   };
 }
 var DB=window.CM_MOCK||fireDB(); /* 시험할 때는 CM_MOCK(같은 모양의 가짜 저장소)을 끼운다 */
@@ -569,12 +571,18 @@ function adminView(main){
       r[0].sort(function(a,b){return a.name.localeCompare(b.name,"ko")}).forEach(function(c){
         table.appendChild(el("div",{"class":"cm-code"+(c.disabled?" off":"")},[avatar(c,"sm"),el("b",{text:c.name+(c.role==="admin"?" (관리자)":"")}),el("code",{text:c.code}),
           el("span",{"class":"cm-chip "+(c.disabled?"flag":c.used?"ok":"idle"),text:c.disabled?"막힘":c.used?"사용 중":"아직 안 들어옴"}),el("span",{"class":"cm-ccnt",text:"운동 인증 "+(cnt[c.mid]||0)+"회"}),
-          c.code===ME.code?null:el("button",{type:"button","class":"cm-link",text:c.disabled?"다시 열기":"막기",on:{click:function(){DB.setDisabled(c.code,!c.disabled).then(fill).catch(fail)}}})]));
+          /* 내 코드는 막거나 삭제할 수 없다(스스로 못 들어오게 되는 일을 막는다) */
+          c.code===ME.code?null:el("span",{"class":"cm-cacts"},[
+            el("button",{type:"button","class":"cm-link",text:c.disabled?"다시 열기":"막기",on:{click:function(){DB.setDisabled(c.code,!c.disabled).then(fill).catch(fail)}}}),
+            el("button",{type:"button","class":"cm-link del",text:"삭제",on:{click:function(){
+              if(!confirm(c.name+" 님의 코드를 삭제합니다. 되돌릴 수 없습니다.\n이 코드로는 다시 들어올 수 없고, 그동안 쓴 글은 그대로 남습니다."))return;
+              DB.delCode(c.code).then(function(){say(c.name+" 님 코드를 삭제했습니다.");return fill()}).catch(fail);
+            }}})])]));
       });
       if(!r[0].length)table.appendChild(el("p",{"class":"cm-note",text:"아직 만든 코드가 없습니다."}));
     });
   }
-  main.appendChild(el("div",{"class":"cm-box"},[el("h3",{text:"참여 코드 만들기"}),el("p",{"class":"cm-note",text:"이름을 넣으면 그분만 쓰는 코드가 나옵니다. 코드는 본인에게만 전해 주세요. 코드가 다른 사람에게 알려졌으면 ‘막기’를 누르고 새로 만들어 드리면 됩니다."}),
+  main.appendChild(el("div",{"class":"cm-box"},[el("h3",{text:"참여 코드 만들기"}),el("p",{"class":"cm-note",text:"이름을 넣으면 그분만 쓰는 코드가 나옵니다. 코드는 본인에게만 전해 주세요. 코드가 다른 사람에게 알려졌으면 ‘막기’를 누르고 새로 만들어 드리면 됩니다. 잘못 만들었거나 더는 쓰지 않는 코드는 ‘삭제’로 지울 수 있습니다."}),
     el("div",{"class":"cm-crow"},[name,add]),el("div",{"class":"cm-agree"},[asAdmin,el("label",{"for":"cm-newadmin",text:"관리자 코드로 만들기 (센터 직원용)"})])]));
   main.appendChild(el("div",{"class":"cm-box"},[el("h3",{text:"참여자와 코드"}),table]));
   var rep=el("div",{id:"cm-rep"});main.appendChild(rep);fillRep(rep);

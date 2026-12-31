@@ -250,7 +250,8 @@ textarea.cm-in{display:block;resize:vertical;min-height:4.4em;line-height:1.7}
 .cm-code:first-child{border-top:0}
 .cm-code code{padding:2px 10px;border-radius:8px;background:var(--navy-soft);color:var(--navy);font-family:inherit;font-weight:700;letter-spacing:.1em}
 .cm-ccnt{font-size:.86rem;color:var(--sub)}
-.cm-code .cm-link{margin-left:auto}
+.cm-cacts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-left:auto}
+.cm-link.del{color:#a13a00}
 .cm-code.off b,.cm-code.off code{opacity:.55}
 
 @keyframes cm-pop{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
