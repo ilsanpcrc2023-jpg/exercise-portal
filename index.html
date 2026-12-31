@@ -833,7 +833,7 @@ $("eg").addEventListener("click",function(e){var b=e.target.closest("button");if
 /* ===== 첫 화면 위쪽 숏츠 줄 =====
    아래 '운동 상식 숏츠' 구역과 같은 자료(ITEMS에서 cat이 myth인 것)를 그대로 쓴다. 자료에 숏츠를 더하면 이 줄에도 함께 나온다.
    썸네일 그림(아티팩트에 함께 올린 thumbs/ 파일)이 있는 숏츠는 그림 카드로, 없는 숏츠는 제목 카드로 보여 준다. 누르면 유튜브에서 열린다 */
-var SH_IMG={s10:"thumbs/s10.jpg",s9:"thumbs/s9.jpg",s6:"thumbs/s6.jpg",s7:"thumbs/s7.jpg",s1:"thumbs/s1.jpg",s2:"thumbs/s2.jpg",s3:"thumbs/s3.jpg"};
+var SH_IMG={s10:"thumbs/s10.jpg",s9:"thumbs/s9.jpg",s6:"thumbs/s6.jpg",s7:"thumbs/s7.jpg",s8:"thumbs/s8.jpg",s1:"thumbs/s1.jpg",s2:"thumbs/s2.jpg",s3:"thumbs/s3.jpg",s4:"thumbs/s4.jpg"};
 var SH_PLAY='<svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg>';
 function renderShorts(){
   var sec=$("shorts"),row=$("sh-row"),list=ITEMS.filter(function(it){return it.cat==="myth"&&it.url});
