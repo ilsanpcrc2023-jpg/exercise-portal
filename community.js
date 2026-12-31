@@ -35,7 +35,8 @@ var IC={megaphone:["M3 10v4h3l7 4V6l-7 4H3z","M17 9.5a3.5 3.5 0 010 5"],chat:["M
   pen:["M4 20h4L19 9l-4-4L4 16v4z","M13 7l4 4"],camera:["M4 8h3.5L9 6h6l1.5 2H20v11H4z","M12 16.5a3 3 0 100-6 3 3 0 000 6z"],back:["M15 5l-7 7 7 7"],
   refresh:["M19 12a7 7 0 11-2.05-4.95","M19 4v4h-4"],info:["M12 21a9 9 0 100-18 9 9 0 000 18z","M12 11v6","M12 7.5v.5"],
   phone:["M6 3h4l1.5 5-2.5 1.5a11 11 0 005.5 5.5L16 12.5l5 1.5v4a2 2 0 01-2 2C10.7 20 4 13.3 4 5a2 2 0 012-2z"],
-  pin:["M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z","M12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"]};
+  pin:["M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z","M12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"],
+  cal:["M5 6h14v14H5z","M5 10.5h14","M9 3.5v5","M15 3.5v5"]};
 function icon(name,cls){var s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","cm-ic"+(cls?" "+cls:""));s.setAttribute("aria-hidden","true");(IC[name]||[]).forEach(function(d){var p=document.createElementNS(NS,"path");p.setAttribute("d",d);s.appendChild(p)});return s}
 /* 운동 도장: 가장자리가 올록볼록한 도장 모양 */
 var ROSE=(function(){var n=12,d="",i,a0,a1,am,p=function(r,a){return(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1)};for(i=0;i<n;i++){a0=2*Math.PI*i/n;a1=2*Math.PI*(i+1)/n;am=(a0+a1)/2;d+=(i?"":"M"+p(41,a0))+"Q"+p(57,am)+" "+p(41,a1)}return d+"Z"})();
@@ -113,6 +114,8 @@ function fireDB(){
       return F.getDocs(F.query.apply(null,q)).then(function(s){return{items:s.docs.map(post),cursor:s.docs.length?s.docs[s.docs.length-1]:(after||null),end:s.docs.length<PAGE}});
     },
     byType:function(type){return where("type",type)},   /* 그 종류의 글 전부(공지·이야기처럼 많지 않은 것에 쓴다) */
+    /* a 이상 b 미만(밀리초)에 올라온 글 전부, 최신순. 달력에서 하루(참여자) 또는 한 달(관리자)을 읽을 때 쓴다 */
+    between:function(a,b){return F.getDocs(F.query(F.collection(db,"posts"),F.where("at",">=",new Date(a)),F.where("at","<",new Date(b)),F.orderBy("at","desc"))).then(function(s){return s.docs.map(post)})},
     mine:function(){return where("mid",me.mid)},        /* 내가 쓴 글 전부(도장판과 인증 횟수에 쓴다) */
     reported:function(){return where("reported",true)}, /* 신고된 글 전부(관리자) */
     addPost:function(p){
@@ -178,11 +181,12 @@ function fail(e,where){
 }
 function rough(where,texts){for(var i=0;i<texts.length;i++){var w=badWord(texts[i]);if(w){say("‘"+w+"’ 같은 거친 말은 올릴 수 없습니다. 고운 말로 고쳐 주세요.",true,where);return true}}return false}
 function findPost(id){
-  var all=[L.notice.items,L.talk.items,L.cert.items,REP,MINE||[]],i,j;
+  var all=[L.notice.items,L.talk.items,L.cert.items,REP,MINE||[]],i,j,k;
   for(i=0;i<all.length;i++)for(j=0;j<all[i].length;j++)if(all[i][j].id===id)return all[i][j];
+  for(k in CAL.days)for(j=0;j<CAL.days[k].items.length;j++)if(CAL.days[k].items[j].id===id)return CAL.days[k].items[j]; /* 달력에서 읽어 둔 글 */
   return null;
 }
-function forget(id){var other=function(x){return x.id!==id};L.notice.items=L.notice.items.filter(other);L.talk.items=L.talk.items.filter(other);L.cert.items=L.cert.items.filter(other);REP=REP.filter(other);if(MINE)MINE=MINE.filter(other)}
+function forget(id){var other=function(x){return x.id!==id};L.notice.items=L.notice.items.filter(other);L.talk.items=L.talk.items.filter(other);L.cert.items=L.cert.items.filter(other);REP=REP.filter(other);if(MINE)MINE=MINE.filter(other);for(var k in CAL.days)CAL.days[k].items=CAL.days[k].items.filter(other)}
 function myCerts(){return(MINE||L.cert.items.filter(function(p){return p.mid===ME.mid})).filter(function(p){return p.type==="cert"})}
 function rowsOf(sub){var admin=ME.role==="admin";return L[sub].items.filter(function(p){return !p.reported||admin}).sort(function(a,b){return(b.at||Infinity)-(a.at||Infinity)})}
 
@@ -214,6 +218,7 @@ function reload(){return Promise.all([loadTab(SUB,true),loadMine()]).then(functi
 function addLocal(id,p){
   var x={id:id,mid:ME.mid,name:ME.name,deco:ME.deco,type:p.type,title:p.title||"",text:p.text||"",hasPhoto:!!p.photo,likes:[],nc:0,reported:false,at:Date.now(),edited:0};
   if(L[p.type].ok)L[p.type].items.unshift(x);if(MINE)MINE.push(x);
+  var c=CAL.days[dayStart(new Date(x.at))];if(c)c.items.unshift(x); /* 달력에서 오늘을 읽어 두었으면 거기에도 */
   if(p.type==="cert")syncRank();
 }
 
@@ -304,11 +309,13 @@ function toPanel(){var p=document.getElementById("panel-cm");if(p&&!p.hidden)p.s
 /* ---------- 화면 옮겨 다니기(휴대폰 뒤로 가기 단추도 목록으로 돌아오게) ---------- */
 function topOfMain(){var m=document.getElementById("cm-main");if(m)m.scrollIntoView({block:"start"})}
 function rowOf(id){var rs=root.querySelectorAll(".cm-row"),i;for(i=0;i<rs.length;i++)if(rs[i].getAttribute("data-id")===id)return rs[i];return null}
-function afterList(){if(GO_TOP){GO_TOP=false;topOfMain();return}window.scrollTo(0,LIST_Y);var r=FOCUS_ID&&rowOf(FOCUS_ID);if(r)r.focus({preventScroll:true})}
+function afterList(){if(GO_TOP){GO_TOP=false;topOfMain();return}window.scrollTo(0,LIST_Y);var r=FOCUS_ID&&(rowOf(FOCUS_ID)||document.getElementById(FOCUS_ID));if(r)r.focus({preventScroll:true})} /* FOCUS_ID: 글 번호, 또는 초점을 둘 단추의 id */
 function pushView(v){VIEW=v;try{history.pushState({cmv:v.mode,id:v.id||null},"")}catch(e){}}
 function openPost(id){MSG=null;LIST_Y=window.scrollY;FOCUS_ID=id;pushView({mode:"read",id:id});draw();topOfMain();var t=document.getElementById("cm-vt");if(t)t.focus({preventScroll:true})}
 function openWrite(){MSG=null;LIST_Y=window.scrollY;FOCUS_ID=null;pushView({mode:"write"});draw();topOfMain();var t=document.getElementById("cm-title");if(t)t.focus({preventScroll:true})}
 function openEdit(id){MSG=null;pushView({mode:"edit",id:id});draw();topOfMain();var t=document.getElementById("cm-title")||document.getElementById("cm-text");if(t)t.focus({preventScroll:true})}
+/* 달력 열기: 오늘이 있는 달, 오늘을 고른 채로 */
+function openCal(){MSG=null;LIST_Y=CAL.fromY=window.scrollY;FOCUS_ID=null;var d=new Date();CAL.y=d.getFullYear();CAL.m=d.getMonth();CAL.sel=dayStart(d);pushView({mode:"cal"});draw();topOfMain();var t=document.getElementById("cm-cal-h");if(t)t.focus({preventScroll:true})}
 function goList(){VIEW={mode:"list"};if(history.state&&history.state.cmv){try{history.back();return}catch(e){}}draw();afterList()}
 function setSub(k){
   MSG=null;SUB=k;VIEW={mode:"list"};FOCUS_ID=null;if(history.state&&history.state.cmv){try{history.replaceState(null,"")}catch(e){}}
@@ -318,9 +325,10 @@ function setSub(k){
   else if(!L[k].ok||Date.now()-L[k].at>STALE)loadTab(k,true).then(function(){fillRows()}).catch(fail);
 }
 window.addEventListener("popstate",function(e){
-  if(!ME)return;var s=e.state;
-  VIEW=s&&(s.cmv==="read"||s.cmv==="edit")&&findPost(s.id)?{mode:s.cmv,id:s.id}:s&&s.cmv==="write"?{mode:"write"}:{mode:"list"};
-  draw();if(VIEW.mode==="list")afterList();else topOfMain();
+  if(!ME)return;var s=e.state,was=VIEW.mode;
+  VIEW=s&&(s.cmv==="read"||s.cmv==="edit")&&findPost(s.id)?{mode:s.cmv,id:s.id}:s&&s.cmv==="write"?{mode:"write"}:s&&s.cmv==="cal"&&(SUB==="cert"||SUB==="talk")?{mode:"cal"}:{mode:"list"};
+  if(was==="cal"&&VIEW.mode==="list"){LIST_Y=CAL.fromY||0;FOCUS_ID="cm-calbtn"} /* 달력에서 뒤로: 달력을 열던 자리로, 초점은 '달력' 단추에 */
+  draw();if(VIEW.mode==="list"||VIEW.mode==="cal")afterList();else topOfMain();
 });
 
 /* ---------- 주의사항 ---------- */
@@ -399,6 +407,7 @@ function drawHome(){
   if(p&&VIEW.mode==="edit"&&p.mid===ME.mid)editView(main,p);
   else if(p){VIEW={mode:"read",id:p.id};readView(main,p)}
   else if(VIEW.mode==="write"&&(SUB==="talk"||(SUB==="notice"&&admin)))writeView(main);
+  else if(VIEW.mode==="cal"&&(SUB==="cert"||SUB==="talk"))calView(main);
   else{VIEW={mode:"list"};if(SUB==="admin")adminView(main);else listView(main)}
   root.appendChild(el("div",{"class":"cm-grid"},[hello(),stampCard(),main,rulesCard()]));
 }
@@ -421,7 +430,7 @@ function hello(){
     el("h2",{id:"cm-h",tabindex:"-1","class":"cm-title",text:"커뮤니티"}),
     el("p",{"class":"cm-greet"},[avatar(ME,"lg"),el("span",null,[el("b",{id:"cm-name",text:shown(ME)})," 님, 반가워요"])]),
     el("div",{"class":"cm-meacts"},[open,el("button",{type:"button","class":"cm-chipbtn",text:"나가기",on:{click:function(){
-      if(confirm("이 기기에서 나갑니다. 다시 들어오려면 참여 코드가 필요합니다."))DB.leave().then(function(){ME=null;MINE=null;L=fresh();RK=freshRK();REP=[];MSG=null;VIEW={mode:"list"};headState(false,true);draw()}).catch(fail)}}})]),
+      if(confirm("이 기기에서 나갑니다. 다시 들어오려면 참여 코드가 필요합니다."))DB.leave().then(function(){ME=null;MINE=null;L=fresh();RK=freshRK();CAL=freshCal();REP=[];MSG=null;VIEW={mode:"list"};headState(false,true);draw()}).catch(fail)}}})]),
     box]);
 }
 /* 이번 주 운동 도장(월~일). 운동 인증을 남긴 날에 도장이 찍힌다 */
@@ -443,11 +452,13 @@ function stampCard(){
 
 /* 목록: 제목만 보인다 */
 function listView(main){
-  var admin=ME.role==="admin",box=el("div",{id:"cm-list","data-sub":SUB}),bar=el("div",{"class":"cm-bar"},[el("h3",{id:"cm-list-h",text:subName(SUB)})]);
-  bar.appendChild(el("button",{type:"button","class":"cm-ghost",id:"cm-refresh",on:{click:function(){
+  var admin=ME.role==="admin",box=el("div",{id:"cm-list","data-sub":SUB}),acts=el("div",{"class":"cm-bacts"}),bar=el("div",{"class":"cm-bar"},[el("h3",{id:"cm-list-h",text:subName(SUB)}),acts]);
+  /* 운동 인증·이야기는 달력으로도 볼 수 있다(날짜를 누르면 그날 올린 사람과 글) */
+  if(SUB==="cert"||SUB==="talk")acts.appendChild(el("button",{type:"button","class":"cm-ghost",id:"cm-calbtn",on:{click:openCal}},[icon("cal"),"달력"]));
+  acts.appendChild(el("button",{type:"button","class":"cm-ghost",id:"cm-refresh",on:{click:function(){
     var b=this;b.disabled=true;say("");
     reload().then(function(){fillRows();drawStamp();say("새 글을 확인했습니다.")}).catch(fail).then(function(){b.disabled=false})}}},[icon("refresh"),"새 글 확인"]));
-  if(SUB==="talk"||(SUB==="notice"&&admin))bar.appendChild(el("button",{type:"button","class":"btn sm",id:"cm-write",on:{click:openWrite}},[icon("pen"),SUB==="notice"?"공지 쓰기":"글쓰기"]));
+  if(SUB==="talk"||(SUB==="notice"&&admin))acts.appendChild(el("button",{type:"button","class":"btn sm",id:"cm-write",on:{click:openWrite}},[icon("pen"),SUB==="notice"?"공지 쓰기":"글쓰기"]));
   main.appendChild(bar);
   if(SUB==="cert"){main.appendChild(rankBox());main.appendChild(certBox())}
   if(SUB==="talk")main.appendChild(shortRule());
@@ -456,6 +467,7 @@ function listView(main){
 /* 목록 칸만 채운다. 글을 더 불러왔을 때는 이것만 다시 불러서, 위에서 적고 있던 글이 지워지지 않게 한다.
    focusAt을 주면 그 차례의 글(새로 불러온 첫 글)에 초점을 둔다 */
 function fillRows(box,focusAt){
+  if(VIEW.mode==="cal"){fillCal();fillCalDay();return} /* 달력 화면에서는 달력과 그날 칸을 다시 채운다 */
   box=box||document.getElementById("cm-list");if(!box||!ME||box.getAttribute("data-sub")!==SUB)return;
   var t=L[SUB],list=rowsOf(SUB),ul,rows;box.textContent="";
   if(SUB==="cert")fillRank();
@@ -488,6 +500,137 @@ function dayGroups(box,list,complete){
     else sec.appendChild(el("p",{"class":"cm-dnone",text:"오늘은 아직 운동 인증이 없습니다. 첫 도장의 주인공이 되어 보세요."}));
     box.appendChild(sec);
   });
+}
+/* ---------- 달력: 운동 인증·이야기를 날짜로 찾아본다 ----------
+   날짜를 누르면 그날 글을 올린 사람들과 그 글이 달력 아래에 나온다.
+   · 이야기: 이미 불러온 글(L.talk)로 날짜마다 글 수를 적는다. 따로 읽지 않는다.
+   · 운동 인증(참여자): 내가 도장을 받은 날에 도장을 찍어 보이고, 누른 날의 글만 그때 읽는다
+     (한 달 치를 통째로 읽으면 참여자가 많을 때 하루 읽기 한도를 넘길 수 있다).
+   · 운동 인증(관리자): 한 달 치를 한 번에 읽어 날짜마다 운동한 사람 수를 적는다. */
+var CAL_FIRST={y:2026,m:11}; /* 커뮤니티를 연 달(2026년 12월). 그 앞 달로는 넘기지 않는다 */
+var CAL_KEEP=600000,CAL_KEEP_NOW=300000; /* 읽어 둔 것을 다시 쓰는 시간: 지난 날·지난 달 10분, 이번 달(관리자) 5분. 오늘 하루치는 STALE(1분) */
+function dayStart(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()}
+function nextDay(t){var d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()}
+function freshCal(){var d=new Date();return{y:d.getFullYear(),m:d.getMonth(),sel:dayStart(d),days:{},months:{},fromY:0}} /* fromY: 달력을 열 때 목록이 있던 자리 */
+var CAL=freshCal(); /* days: 날짜(그날 0시의 밀리초) → {at, items(그날 올라온 글 전부)}, months: "연-월" → 읽은 때(관리자) */
+/* 읽어 온 글이 이미 들고 있는 글이면 그 글에 덮어쓴다(같은 글이 두 벌이 되어 공감·댓글 수가 따로 놀지 않게) */
+function sameAs(p){var o=findPost(p.id),k;if(!o)return p;for(k in p)o[k]=p[k];return o}
+/* 아래 셋은 저장소에서 새로 읽었으면 true, 읽어 둔 것을 그대로 쓰면 false를 돌려준다(새로 읽었을 때만 화면을 다시 그리게) */
+function calLoadDay(day,force){
+  var c=CAL.days[day];
+  if(c&&!force&&Date.now()-c.at<=(day>=dayStart(new Date())?STALE:CAL_KEEP))return Promise.resolve(false);
+  return DB.between(day,nextDay(day)).then(function(list){CAL.days[day]={at:Date.now(),items:list.map(sameAs)};return true});
+}
+function calLoadMonth(y,m,force){
+  var k=y+"-"+m,at=CAL.months[k],now=new Date(),cur=y===now.getFullYear()&&m===now.getMonth(),a=new Date(y,m,1).getTime(),b=new Date(y,m+1,1).getTime();
+  if(at&&!force&&Date.now()-at<=(cur?CAL_KEEP_NOW:CAL_KEEP))return Promise.resolve(false);
+  return DB.between(a,b).then(function(list){
+    var t=Date.now(),d,got={};
+    for(d=a;d<b;d=nextDay(d))got[d]={at:t,items:[]};
+    list.forEach(function(p){var c=got[dayStart(new Date(p.at))];if(c)c.items.push(sameAs(p))});
+    for(d in got)CAL.days[d]=got[d];
+    CAL.months[k]=t;return true;
+  });
+}
+/* 지금 달력에 필요한 것을 읽는다: 관리자는 보고 있는 달, 참여자는 고른 날(운동 인증일 때만). 이야기는 목록이 이미 들고 있다 */
+function calLoad(force){
+  if(SUB!=="cert")return Promise.resolve(false);
+  if(ME.role==="admin"){
+    var sel=new Date(CAL.sel),inView=sel.getFullYear()===CAL.y&&sel.getMonth()===CAL.m;
+    return Promise.all([calLoadMonth(CAL.y,CAL.m,force),inView?false:calLoadMonth(sel.getFullYear(),sel.getMonth(),force)]).then(function(r){return r[0]||r[1]});
+  }
+  return calLoadDay(CAL.sel,force);
+}
+/* 그날 올라온 이 메뉴의 글(참여자에게는 신고된 글을 빼고), 최신순. 아직 읽지 않았으면 null */
+function calPosts(sub,day){
+  var admin=ME.role==="admin",end=nextDay(day),src;
+  if(sub==="talk"){if(!L.talk.ok)return null;src=L.talk.items}
+  else{if(!CAL.days[day])return null;src=CAL.days[day].items}
+  return src.filter(function(p){var t=p.at||Date.now();return p.type===sub&&t>=day&&t<end&&(!p.reported||admin)}).sort(function(a,b){return(b.at||Infinity)-(a.at||Infinity)});
+}
+function peopleOf(list){var seen={},out=[];list.forEach(function(p){if(seen[p.mid])seen[p.mid].n++;else out.push(seen[p.mid]={mid:p.mid,name:p.name,deco:p.deco,n:1})});return out}
+/* 달력 칸에 적을 것: 일(1~31) → {n: 숫자} 또는 {mine: 내 도장} */
+function calMarks(sub,y,m){
+  var admin=ME.role==="admin",out={},a=new Date(y,m,1).getTime(),b=new Date(y,m+1,1).getTime(),d,list;
+  if(sub==="talk"){
+    if(L.talk.ok)rowsOf("talk").forEach(function(p){var t=p.at||Date.now(),k;if(t>=a&&t<b){k=new Date(t).getDate();(out[k]=out[k]||{n:0}).n++}});
+  }else if(admin){
+    if(CAL.months[y+"-"+m])for(d=a;d<b;d=nextDay(d)){list=calPosts("cert",d);if(list&&list.length)out[new Date(d).getDate()]={n:peopleOf(list).length}}
+  }else(MINE||[]).forEach(function(p){var t=p.at||Date.now();if(p.type==="cert"&&t>=a&&t<b)out[new Date(t).getDate()]={mine:true}});
+  return out;
+}
+function calPick(t){
+  CAL.sel=t;fillCal();fillCalDay();
+  if(SUB==="cert"&&ME.role!=="admin")calLoadDay(t).then(function(got){if(got&&VIEW.mode==="cal"&&CAL.sel===t)fillCalDay()}).catch(fail);
+}
+function calMove(step){
+  var d=new Date(CAL.y,CAL.m+step,1),y=d.getFullYear(),m=d.getMonth();CAL.y=y;CAL.m=m;fillCal();
+  if(SUB==="cert"&&ME.role==="admin")calLoadMonth(y,m).then(function(got){if(got&&VIEW.mode==="cal"&&CAL.y===y&&CAL.m===m)fillCal()}).catch(fail);
+}
+function fillCal(card){ /* card: 아직 화면에 붙기 전(처음 그릴 때)에는 칸을 직접 넘겨받는다 */
+  card=card||document.getElementById("cm-cal");if(!card||!ME)return;
+  /* 다시 그려도 초점이 달아나지 않게: 초점이 달력 안에 있었으면 같은 자리(제목, 달 넘기기 단추, 날짜)에 돌려 둔다 */
+  var af=document.activeElement,back=!af||!card.contains(af)?null:af.id==="cm-cal-h"?"#cm-cal-h":af.classList.contains("cm-calnav")?".cm-calnav."+(af.classList.contains("prev")?"prev":"next"):af.getAttribute("data-day")?'.cm-cd[data-day="'+af.getAttribute("data-day")+'"]':null;
+  card.textContent="";
+  var y=CAL.y,m=CAL.m,now=new Date(),today=dayStart(now),lead=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),marks=calMarks(SUB,y,m),admin=ME.role==="admin",cert=SUB==="cert",
+    canPrev=y>CAL_FIRST.y||(y===CAL_FIRST.y&&m>CAL_FIRST.m),canNext=y<now.getFullYear()||(y===now.getFullYear()&&m<now.getMonth()),
+    W="일월화수목금토",grid=el("div",{"class":"cm-calgrid"}),i,d,t,mk,dow,b,prev,next,wait=cert&&admin&&!CAL.months[y+"-"+m];
+  prev=el("button",{type:"button","class":"cm-calnav prev","aria-label":"이전 달",on:{click:function(){calMove(-1)}}},[icon("back")]);if(!canPrev)prev.disabled=true;
+  next=el("button",{type:"button","class":"cm-calnav next","aria-label":"다음 달",on:{click:function(){calMove(1)}}},[icon("back")]);if(!canNext)next.disabled=true;
+  card.appendChild(el("div",{"class":"cm-cal-head"},[prev,el("h4",{id:"cm-cal-h",tabindex:"-1",text:y+"년 "+(m+1)+"월"}),next]));
+  for(i=0;i<7;i++)grid.appendChild(el("span",{"class":"cm-cw"+(i===0?" sun":i===6?" sat":""),"aria-hidden":"true",text:W.charAt(i)}));
+  for(i=0;i<lead;i++)grid.appendChild(el("span",{"class":"cm-cx","aria-hidden":"true"}));
+  for(d=1;d<=n;d++){
+    t=new Date(y,m,d).getTime();mk=marks[d];dow=(lead+d-1)%7;
+    b=el("button",{type:"button","class":"cm-cd"+(dow===0?" sun":dow===6?" sat":"")+(t===today?" now":"")+(t===CAL.sel?" sel":""),"data-day":String(t),"aria-pressed":t===CAL.sel?"true":"false",
+      "aria-label":(m+1)+"월 "+d+"일 "+W.charAt(dow)+"요일"+(t===today?", 오늘":"")+(mk?(mk.mine?", 내 도장":cert?", 운동한 사람 "+mk.n+"명":", 글 "+mk.n+"개"):"")},[
+      el("span",{"class":"cm-cdn",text:String(d)}),
+      mk&&mk.mine?el("span",{"class":"cm-cdm st"},[stampMark()]):mk?el("span",{"class":"cm-cdm n",text:String(mk.n)}):el("span",{"class":"cm-cdm"})]);
+    if(t===today)b.setAttribute("aria-current","date");
+    if(t>today)b.disabled=true;else(function(t){b.addEventListener("click",function(){calPick(t)})})(t);
+    grid.appendChild(b);
+  }
+  /* 화살표 글쇠로 날짜 사이를 옮겨 다닌다(좌우 하루, 위아래 한 주) */
+  grid.addEventListener("keydown",function(e){
+    var step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],cur=e.target&&e.target.closest?e.target.closest(".cm-cd"):null,all,i;
+    if(!step||!cur)return;all=Array.prototype.slice.call(grid.querySelectorAll(".cm-cd:not(:disabled)"));i=all.indexOf(cur)+step;
+    if(i>=0&&i<all.length){e.preventDefault();all[i].focus()}
+  });
+  card.appendChild(grid);
+  card.appendChild(el("p",{"class":"cm-cal-note",id:"cm-cal-note",text:wait?"이달 운동 인증을 불러오는 중입니다…":
+    cert?(admin?"숫자는 그날 운동 인증을 남긴 사람 수입니다. 날짜를 누르면 누가 했는지 아래에 나옵니다.":"도장은 내가 운동 인증을 남긴 날입니다. 날짜를 누르면 그날 운동한 분들이 아래에 나옵니다.")
+        :"숫자는 그날 올라온 글 수입니다. 날짜를 누르면 글을 쓴 분들이 아래에 나옵니다."}));
+  if(back){af=card.querySelector(back);if(!af||af.disabled)af=card.querySelector("#cm-cal-h");if(af)af.focus({preventScroll:true})}
+}
+/* 달력 아래: 고른 날에 글을 올린 사람들과 그 글 */
+function fillCalDay(box){
+  box=box||document.getElementById("cm-calday");if(!box||!ME)return;
+  var af=document.activeElement,keepId=af&&box.contains(af)?af.getAttribute("data-id"):null,r;box.textContent="";
+  var cert=SUB==="cert",day=CAL.sel,today=day===dayStart(new Date()),list=calPosts(SUB,day),h=dayHead(new Date(day)),who=list?peopleOf(list):[],ul,sec;
+  sec=el("section",{"class":"cm-dgroup"+(today?" today":""),"aria-labelledby":"cm-calday-h"},[
+    el("h4",{"class":"cm-dh",id:"cm-calday-h"},[h.tag?el("span",{"class":"cm-dtag",text:h.tag}):null,el("span",{"class":"cm-ddate",text:h.text}),
+      list&&list.length?el("span",{"class":"cm-dn",text:cert?who.length+"명이 운동했어요":who.length+"명이 글 "+list.length+"개를 썼어요"}):null])]);
+  if(!list)sec.appendChild(el("p",{"class":"cm-dnone",text:"불러오는 중입니다…"}));
+  else if(!list.length)sec.appendChild(el("p",{"class":"cm-dnone",text:(today?"오늘은 아직 ":"이날은 ")+(cert?"운동 인증이 없습니다.":"올라온 글이 없습니다.")}));
+  else{
+    sec.appendChild(el("ul",{"class":"cm-calwho","aria-label":cert?"운동한 분":"글을 쓴 분"},who.map(function(w){
+      return el("li",null,[avatar(w,"sm"),el("span",{text:shown(w)}),w.n>1?el("span",{"class":"cm-calwho-n",text:w.n+"번"}):null])})));
+    ul=el("ul",{"class":"cm-rows","aria-labelledby":"cm-calday-h"});list.forEach(function(p){ul.appendChild(rowItem(p,true))});sec.appendChild(ul);
+  }
+  box.appendChild(sec);
+  if(keepId){r=rowOf(keepId);if(r)r.focus({preventScroll:true})}
+}
+function calView(main){
+  var acts=el("div",{"class":"cm-bacts"}),bar=el("div",{"class":"cm-bar"},[el("h3",{id:"cm-list-h",text:subName(SUB)+" 달력"}),acts]);
+  acts.appendChild(el("button",{type:"button","class":"cm-ghost",id:"cm-calback",on:{click:function(){LIST_Y=CAL.fromY||0;FOCUS_ID="cm-calbtn";goList()}}},[icon("back"),"목록으로"]));
+  acts.appendChild(el("button",{type:"button","class":"cm-ghost",id:"cm-refresh",on:{click:function(){
+    var b=this;b.disabled=true;say("");
+    reload().then(function(){return calLoad(true)}).then(function(){fillCal();fillCalDay();drawStamp();say("새 글을 확인했습니다.")}).catch(fail).then(function(){b.disabled=false})}}},[icon("refresh"),"새 글 확인"]));
+  main.appendChild(bar);
+  var card=el("section",{"class":"cm-cal",id:"cm-cal","aria-labelledby":"cm-cal-h"}),dayBox=el("div",{id:"cm-calday"});
+  main.appendChild(card);main.appendChild(dayBox);fillCal(card);fillCalDay(dayBox);
+  var y=CAL.y,m=CAL.m,sel=CAL.sel;
+  calLoad().then(function(got){if(got&&VIEW.mode==="cal"&&CAL.y===y&&CAL.m===m){fillCal();if(CAL.sel===sel)fillCalDay()}}).catch(fail);
 }
 function drawStamp(){var c=root.querySelector(".cm-stampcard");if(c&&ME)c.parentNode.replaceChild(stampCard(),c)}
 function rowItem(p,timeOnly){ /* timeOnly: 날짜 칸 안에서는 날짜 대신 시각만 적는다 */
@@ -772,7 +915,11 @@ function adminView(main){
       el("li",{text:"잘못 만들었거나 더는 쓰지 않는 코드는 ‘삭제’로 지울 수 있습니다."})]),
     form,note,el("div",{"class":"cm-agree"},[asAdmin,el("label",{"for":"cm-newadmin",text:"관리자 코드로 만들기 (센터 직원용, 영문과 숫자가 섞인 코드)"})])]));
   main.appendChild(el("div",{"class":"cm-box"},[el("h3",null,["참여자와 코드 ",count]),
-    el("p",{"class":"cm-note",id:"cm-statnote",text:"도장은 운동 인증을 남긴 날 수입니다. 하루에 여러 번 올려도 1개로 셉니다."}),hint,table]));
+    el("p",{"class":"cm-note",id:"cm-statnote",text:"도장은 운동 인증을 남긴 날 수입니다. 하루에 여러 번 올려도 1개로 셉니다."}),
+    /* 날짜별로 누가 올렸는지는 달력에서 본다: 그 메뉴로 옮겨 달력을 연다 */
+    el("div",{"class":"cm-callinks"},[el("span",{text:"날짜별로 누가 올렸는지 보기"}),
+      el("button",{type:"button","class":"cm-ghost",id:"cm-gocal-cert",on:{click:function(){setSub("cert");openCal()}}},[icon("cal"),"운동 인증 달력"]),
+      el("button",{type:"button","class":"cm-ghost",id:"cm-gocal-talk",on:{click:function(){setSub("talk");openCal()}}},[icon("cal"),"이야기 달력"])]),hint,table]));
   var rep=el("div",{id:"cm-rep"});main.appendChild(rep);fillRep(rep);
   /* 글 전부를 한 번 읽어 사람별로 세고, 저장된 순위 장도 읽어 둔다 */
   Promise.all([DB.allPosts(),RK.off?null:DB.ranks().catch(function(e){if(denied(e)){RK.off=true;return null}throw e})]).then(function(r){
