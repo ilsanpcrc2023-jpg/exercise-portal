@@ -2,31 +2,19 @@
    화면의 주인공은 '이번 주 운동 도장' 카드 하나다(종이 도장판 + 주황 잉크 도장).
    나머지(목록·글·글쓰기·주의사항)는 자료실과 같은 남색·흰색으로 조용하게 둔다. */
 
-/* ---- 입구: 머리줄 버튼, 오른쪽 세로 탭 ---- */
-.cm-open{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 15px;border:1.5px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;white-space:nowrap}
+/* ---- 입구: 탭 줄 오른쪽의 버튼. QR 카드와 같은 열·같은 폭(198px), 탭과 같은 높이 ----
+   탭(남색)과 색을 달리해 따로 떨어진 느낌을 준다. 글자를 키워 두 줄이 되면 탭도 같은 높이로 늘어난다 */
+.cm-open{flex:none;width:198px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:13px 10px;border:2px solid var(--accent-strong);border-radius:14px;background:var(--surface);color:#a84300;font:inherit;font-size:1.05rem;font-weight:700;line-height:1.3;text-align:center;cursor:pointer}
 .cm-open[hidden]{display:none}
-.cm-open:hover,.cm-open[aria-pressed="true"]{background:var(--navy);color:#fff}
+.cm-open>.cm-ic{display:none;flex:none;width:1.15em;height:1.15em} /* 좁은 열(198px)에서는 글자만. 한 줄을 다 쓰는 좁은 화면에서만 그림을 보인다 */
+.cm-open:hover{background:var(--accent-soft)}
+.cm-open[aria-pressed="true"]{background:var(--accent-strong);color:#fff} /* 사이트의 주황 단추(.btn)와 같은 색 */
 .cm-open:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
-.cm-open.in::after{content:"";width:8px;height:8px;border-radius:50%;background:#34c27e}
-.cm-side{position:fixed;right:0;top:42%;z-index:30;writing-mode:vertical-rl;padding:18px 11px;border:0;border-radius:14px 0 0 14px;background:var(--accent-strong);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;letter-spacing:.12em;cursor:pointer;box-shadow:-2px 2px 10px rgba(20,40,80,.25)}
-.cm-side[hidden],.cm-side[aria-pressed="true"]{display:none} /* 커뮤니티 안에서는 글을 가리지 않게 숨긴다 */
-.cm-side:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.cm-open.in::after{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#34c27e}
+.cm-open.in[aria-pressed="true"]::after{background:#b9f3d3}
 #panel-cm{scroll-margin-top:16px}
-@media (max-width:640px){
-  .cm-side{top:56%;padding:12px 5px;font-size:.88rem;letter-spacing:.08em}
-  .top .wrap.has-cm .brand{flex:1 1 100%;display:block}
-  .top .wrap.has-cm .cm-open{margin-right:auto}
-}
-/* 머리줄 줄 나눔: 화면 폭을 '지금 글자 크기' 단위로 재서 정한다(글자를 키우면 더 일찍 접힌다).
-   버튼이 언제나 글자 크기 단추 바로 왼쪽, 같은 줄에 오도록 좁아질수록 덜 중요한 것부터 접는다. */
-.top .wrap.has-cm{container:cmtop/inline-size}
-@container cmtop (max-width:40rem){   /* 한 줄에 다 안 들어가면: 센터 이름 한 줄, 그 아래에 [로그인 및 커뮤니티] … [글자 크기] */
-  .top .has-cm .brand{flex:1 1 100%;display:block}
-  .top .has-cm .cm-open{margin-right:auto}
-}
-@container cmtop (max-width:22rem){.top .has-cm .fs>span{display:none}}   /* '글자 크기' 글자를 접고 가−·가+ 단추만 */
-@container cmtop (max-width:18rem){.top .has-cm .cm-open{padding:0 12px}.top .has-cm .cm-open>.cm-ic{display:none}}   /* 버튼 그림을 접는다 */
-@container cmtop (max-width:14.5rem){.top .has-cm .cm-open{padding:0 10px;font-size:.8rem}.top .has-cm .fs{font-size:.75rem}}   /* 아주 좁은 화면에 큰 글자 */
+@media (max-width:760px){.cm-open{flex:1 1 100%;width:auto}.cm-open>.cm-ic{display:block}} /* QR이 안 보이는 폭에서는 탭 아래 한 줄을 다 쓴다 */
+@media (max-width:640px){.cm-open{font-size:1rem;padding:12px 8px}}
 
 /* ---- 틀 ---- */
 .cm{padding-bottom:90px;line-height:1.85}
@@ -120,6 +108,8 @@
 .cm-rtt{font-weight:700;font-size:1.05rem;line-height:1.55;overflow-wrap:anywhere}
 .cm-rm{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.86rem;line-height:1.5;color:var(--sub)}
 .cm-rm span:first-child{color:var(--ink)}
+.cm-rm{min-width:0}
+.cm-rm span{min-width:0;overflow-wrap:anywhere}
 .cm-rc{display:flex;gap:12px;font-size:.86rem;color:var(--sub);white-space:nowrap}
 .cm-chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.76rem;font-weight:700;line-height:1.7;white-space:nowrap}
 .cm-chip.new{background:var(--accent-soft);color:#a84300}
@@ -150,6 +140,45 @@ textarea.cm-in{display:block;resize:vertical;min-height:4.4em;line-height:1.7}
 .cm-link{border:0;background:none;padding:2px;color:var(--navy);font:inherit;font-size:.86rem;text-decoration:underline;cursor:pointer}
 .cm-crow{display:flex;gap:10px;margin-top:14px}
 .cm-crow .cm-in{flex:1 1 auto;min-width:0}
+
+/* ---- 도장 순위(운동 인증 맨 위) ---- */
+.cm-rank{margin-bottom:22px;padding:22px 24px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.cm-rank[hidden]{display:none}
+.cm-rank{container:cmrank/inline-size}
+.cm-rank-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:12px}
+.cm-rank-head h4{margin:0;font-size:1.05rem}
+.cm-rank-sub{font-size:.84rem;color:var(--sub)}
+.cm-ranks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.cm-rk{display:grid;grid-template-columns:2.9em auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:10px 12px;border-radius:12px}
+.cm-rk.me{background:var(--accent-soft)}
+.cm-rk-n{font-family:var(--display);font-size:1.15rem;line-height:1.2;color:var(--sub);white-space:nowrap}
+.cm-rk.pod .cm-rk-n{color:#a84300} /* 3위까지는 주황 */
+.cm-rk-who{display:flex;flex-direction:column;gap:7px;min-width:0}
+.cm-rk-name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;line-height:1.4;overflow-wrap:anywhere}
+.cm-chip.me{background:#c24e00;color:#fff}
+.cm-rk-bar{display:block;height:6px;border-radius:3px;background:#edf1f7}
+.cm-rk.me .cm-rk-bar{background:#fbdcc0}
+.cm-rk-bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.cm-rk-c{font-size:.95rem;font-weight:700;white-space:nowrap}
+.cm-rank-me{margin:12px 0 0;padding:11px 14px;border-radius:12px;background:var(--accent-soft);color:#7c3b00;font-size:.95rem;font-weight:700;line-height:1.6}
+.cm-rank-all{display:block;width:100%;margin-top:12px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--navy);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer}
+.cm-rank-all:hover{border-color:var(--navy)}
+/* 칸이 좁으면(폭을 '지금 글자 크기'로 잰다: 좁은 휴대폰, 또는 글자를 크게 키웠을 때) 이름 동그라미를 접고 도장 수를 이름 아래로 내려 이름 자리를 넓힌다 */
+@container cmrank (max-width:17rem){
+  .cm-rk{grid-template-columns:2.9em minmax(0,1fr);gap:4px 10px}
+  .cm-rk>.cm-av{display:none}
+  .cm-rk-c{grid-column:2}
+}
+
+/* ---- 운동 인증 목록: 날짜별 칸 ---- */
+.cm-dgroup{margin-top:20px;padding:18px 18px 20px;border-radius:20px;background:#eef4fc}
+.cm-dgroup:first-child{margin-top:0}
+.cm-dgroup.today{background:#fff4e8}
+.cm-dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 4px 14px;font-size:1rem;line-height:1.5}
+.cm-dtag{padding:1px 11px;border-radius:999px;background:var(--navy);color:#fff;font-size:.8rem;line-height:1.7;white-space:nowrap}
+.cm-dgroup.today .cm-dtag{background:#c24e00}
+.cm-dn{margin-left:auto;font-size:.86rem;font-weight:500;color:var(--sub)}
+.cm-dnone{margin:0 4px;font-size:.95rem;color:var(--sub)}
 
 /* 운동 인증 남기기 */
 .cm-cert{margin-bottom:26px;padding:24px 24px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
@@ -235,6 +264,8 @@ textarea.cm-in{display:block;resize:vertical;min-height:4.4em;line-height:1.7}
 .cm-feats li:first-child .cm-fi{background:var(--accent-soft);color:#a84300}
 .cm-codein{padding:15px 10px;font-size:1.35rem;font-weight:700;letter-spacing:.2em;text-align:center;text-transform:uppercase}
 .cm-codein::placeholder{font-weight:500}
+.cm-abc{display:block;margin:8px auto 0;padding:8px 6px;font-size:.88rem}
+@media (hover:hover) and (pointer:fine){.cm-abc{display:none}} /* 글자판이 달린 컴퓨터에서는 필요 없다 */
 .cm-agree{display:flex;align-items:flex-start;gap:12px;margin:24px 0;font-size:.88rem;line-height:1.85;color:var(--sub)}
 .cm-agree label>*{display:block}
 .cm-agree label>*+*{margin-top:.75em}
@@ -249,15 +280,22 @@ textarea.cm-in{display:block;resize:vertical;min-height:4.4em;line-height:1.7}
 .cm-code{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:16px 0;border-top:1px solid var(--line)}
 .cm-code:first-child{border-top:0}
 .cm-code code{padding:2px 10px;border-radius:8px;background:var(--navy-soft);color:var(--navy);font-family:inherit;font-weight:700;letter-spacing:.1em}
-.cm-ccnt{font-size:.86rem;color:var(--sub)}
+.cm-cstat{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:.86rem;line-height:1.6;color:var(--sub)}
+.cm-ccnt{font-weight:700;color:var(--ink)}
+@media (min-width:641px){.cm-cstat{padding-left:calc(2rem + 14px)}} /* 이름 아래에 맞춘다(이름 동그라미 너비만큼 들여서) */
+.cm-tips{margin:0 0 6px;padding-left:1.2em;font-size:.88rem;line-height:1.75;color:var(--sub)}
+.cm-tips li{margin:6px 0}
+.cm-hn{margin-left:4px;font-size:.9rem;font-weight:500;color:var(--sub)}
+.cm-rkhint{margin:0 0 6px;padding:12px 16px;border-radius:12px;background:#fff6e5;color:#6b4a00}
+.cm-rkhint[hidden]{display:none}
 .cm-cacts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-left:auto}
 .cm-link.del{color:#a13a00}
 .cm-code.off b,.cm-code.off code{opacity:.55}
+.cm-code b{min-width:0;overflow-wrap:anywhere}
 
 @keyframes cm-pop{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes cm-thump{0%{transform:rotate(-12deg) scale(1.9);opacity:0}60%{transform:rotate(-12deg) scale(.92);opacity:1}100%{transform:rotate(-12deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.cm-like.pop,.cm-day.thump .cm-stamp{animation:none}}
-@media print{.cm-side{display:none}} /* 종이에 찍을 때는 화면 옆 세로 탭이 쪽마다 따라 나오지 않게 */
 
 @media (max-width:640px){
   .cm-title{font-size:1.7rem}
@@ -270,6 +308,9 @@ textarea.cm-in{display:block;resize:vertical;min-height:4.4em;line-height:1.7}
   .cm-view,.cm-write,.cm-join{padding:26px 20px}
   .cm-vtitle{font-size:1.28rem}
   .cm-cert{padding:20px 18px}
+  .cm-rank{padding:18px 14px}
+  .cm-rk{column-gap:10px;padding:10px 8px}
+  .cm-dgroup{padding:16px 12px 14px}
   .cm-rules{padding:22px 20px}
   .cm-box{padding:22px 18px}
   .cm-certrow .btn{flex:1 1 100%}

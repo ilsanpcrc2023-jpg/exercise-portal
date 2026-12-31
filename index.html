@@ -24,7 +24,7 @@ a{color:var(--navy)}
 @media (max-width:640px){.wrap{padding:0 16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="community.css?v=1231b">
+<link rel="stylesheet" href="community.css?v=1231c">
 </head>
 <body>
 
@@ -55,7 +55,6 @@ a{color:var(--navy)}
 </style>
 <div class="top"><div class="wrap">
   <div class="brand"><b>국민건강보험 일산병원</b> <span>일차의료개발센터</span></div>
-  <button type="button" id="cm-open" class="cm-open" aria-pressed="false" aria-controls="panel-cm" hidden><svg class="cm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8z"/><path d="M4.5 20c1.3-3.2 4-5 7.5-5s6.2 1.8 7.5 5"/></svg><span class="cm-open-t">로그인 및 커뮤니티</span></button>
   <div class="fs" aria-label="글자 크기"><span>글자 크기</span><button type="button" id="fs-down" aria-label="글자 작게">가−</button><button type="button" id="fs-up" aria-label="글자 크게">가+</button></div>
 </div></div>
 <header class="hero"><div class="wrap herorow">
@@ -72,10 +71,12 @@ a{color:var(--navy)}
   </aside>
 </div></header>
 <style>
-/* 화면 고르기: 자료 찾기 / 운동 처방 검사 (커뮤니티는 머리줄 버튼과 오른쪽 세로 탭으로 들어간다) */
-.tabs{display:flex;gap:10px;margin-bottom:28px}
+/* 화면 고르기: 왼쪽에 탭 둘(자료 찾기 / 운동 처방 검사), 오른쪽 QR 아래에 커뮤니티 입구(모양은 community.css) */
+.tabsrow{display:flex;align-items:stretch;gap:12px 40px;margin-bottom:28px}
+.tabs{flex:1 1 auto;min-width:0;display:flex;gap:10px}
 .tabs button{flex:1 1 0;max-width:340px;min-width:0;padding:15px 10px;border-radius:14px;border:2px solid var(--navy);background:var(--surface);color:var(--navy);font-weight:700;font-size:1.1rem;cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--navy);color:var(--surface)}
+@media (max-width:760px){.tabsrow{flex-wrap:wrap}.tabs{flex:1 1 100%}.tabs button{max-width:none}} /* QR이 안 보이는 폭: 커뮤니티 입구가 탭 아래로, 셋의 양 끝을 맞춘다 */
 #panel-find[hidden],#panel-beg[hidden],.bai[hidden]{display:none!important}
 /* 운동 처방 검사(예전 이름: 운동 초보자용) */
 .beg{background:var(--navy-soft);border:1px solid var(--line);border-radius:20px;padding:34px;margin-bottom:80px}
@@ -218,7 +219,7 @@ a{color:var(--navy)}
 .bsrc a{color:var(--navy);overflow-wrap:anywhere}
 .bfine{margin:16px 0 0;font-size:.88rem;color:var(--sub)}
 @media (max-width:640px){
-.tabs{margin-bottom:22px}.tabs button{max-width:none;font-size:1rem;padding:13px 6px}
+.tabsrow{margin-bottom:22px}.tabs button{max-width:none;font-size:1rem;padding:13px 6px}
 .beg{padding:22px 20px}.bq{padding:16px 16px}
 .opts{display:grid;grid-template-columns:minmax(0,1fr)}
 .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.two .opt{text-align:center}
@@ -232,7 +233,7 @@ a{color:var(--navy)}
 @media print{
 html.pbeg{font-size:10pt!important}
 .pbeg body{background:#fff}
-.pbeg .top,.pbeg .hero,.pbeg .tabs,.pbeg #panel-find,.pbeg #panel-cm,.pbeg .cm-side,.pbeg footer,.pbeg .bnav,.pbeg .bact,.pbeg .bshot,.pbeg #beg-ai-slot,.pbeg #beg-src,.pbeg #beg-all,.pbeg .bex-m,.pbeg .bvid,.pbeg #beg-mats,.pbeg .bmats-h{display:none!important}
+.pbeg .top,.pbeg .hero,.pbeg .tabsrow,.pbeg #panel-find,.pbeg #panel-cm,.pbeg footer,.pbeg .bnav,.pbeg .bact,.pbeg .bshot,.pbeg #beg-ai-slot,.pbeg #beg-src,.pbeg #beg-all,.pbeg .bex-m,.pbeg .bvid,.pbeg #beg-mats,.pbeg .bmats-h{display:none!important}
 .pbeg .wrap{max-width:none;padding:0}
 .pbeg .beg{margin:0;padding:0;border:0;background:#fff}
 .pbeg .beg h3{margin-top:14px;break-after:avoid}.pbeg .bexbar{margin-top:14px;break-after:avoid}.pbeg .bexbar h3{margin:0}
@@ -259,10 +260,14 @@ html.pbeg{font-size:10pt!important}
 .pbeg *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
-<nav class="wrap tabs" role="tablist" aria-label="화면 고르기">
+<div class="wrap tabsrow">
+<nav class="tabs" role="tablist" aria-label="화면 고르기">
   <button type="button" role="tab" id="tab-find" aria-selected="true" aria-controls="panel-find">자료 찾기</button>
   <button type="button" role="tab" id="tab-beg" aria-selected="false" aria-controls="panel-beg">운동 처방 검사</button>
 </nav>
+<!-- 커뮤니티 입구: 탭과 같은 줄, QR과 같은 열. 좁은 화면에서는 탭 아래 한 줄을 다 쓴다 -->
+<button type="button" id="cm-open" class="cm-open" aria-pressed="false" aria-controls="panel-cm" hidden><svg class="cm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8z"/><path d="M4.5 20c1.3-3.2 4-5 7.5-5s6.2 1.8 7.5 5"/></svg><span class="cm-open-t">로그인 및 커뮤니티</span></button>
+</div>
 
 <style>
 .ask{background:var(--navy-soft);border:1px solid var(--line);border-radius:20px;padding:34px}
@@ -449,7 +454,6 @@ main.wrap{padding-bottom:80px}
 <section class="wrap" id="panel-beg" role="tabpanel" aria-labelledby="tab-beg" hidden>
   <div class="beg" id="beg"></div>
 </section>
-<button type="button" id="tab-cm" class="cm-side" aria-pressed="false" aria-controls="panel-cm" hidden>커뮤니티</button>
 <section class="wrap" id="panel-cm" aria-label="커뮤니티" hidden>
   <div class="cm" id="cm"></div>
 </section>
@@ -887,17 +891,17 @@ renderShorts();
    답한 내용은 이 화면 안에서만 쓰고 어디에도 저장하지 않는다. */
 var TAB="find";
 function setTab(t){
-  TAB=t==="beg"?"beg":(t==="cm"&&!$("tab-cm").hidden)?"cm":"find";
+  TAB=t==="beg"?"beg":(t==="cm"&&!$("cm-open").hidden)?"cm":"find";
   $("panel-find").hidden=TAB!=="find";$("panel-beg").hidden=TAB!=="beg";$("panel-cm").hidden=TAB!=="cm";
   $("tab-find").setAttribute("aria-selected",TAB==="find"?"true":"false");
   $("tab-beg").setAttribute("aria-selected",TAB==="beg"?"true":"false");
-  $("tab-cm").setAttribute("aria-pressed",TAB==="cm"?"true":"false");$("cm-open").setAttribute("aria-pressed",TAB==="cm"?"true":"false");
+  $("cm-open").setAttribute("aria-pressed",TAB==="cm"?"true":"false");
   document.documentElement.classList.remove("pbeg");
   if(TAB==="find")balance();
   if(TAB==="cm"&&window.cmStart)window.cmStart();
 }
-/* 커뮤니티 입구는 둘: 머리줄의 '로그인 및 커뮤니티' 버튼과 오른쪽 세로 탭 */
-[$("tab-cm"),$("cm-open")].forEach(function(b){b.addEventListener("click",function(){setTab("cm");$("panel-cm").scrollIntoView({block:"start"})})});
+/* 커뮤니티 입구는 하나: 탭 줄 오른쪽(QR 아래)의 '로그인 및 커뮤니티' 버튼 */
+$("cm-open").addEventListener("click",function(){setTab("cm");$("panel-cm").scrollIntoView({block:"start"})});
 $("tab-find").addEventListener("click",function(){setTab("find")});
 $("tab-beg").addEventListener("click",function(){setTab("beg")});
 
@@ -1477,7 +1481,7 @@ if(hot){try{hot.snapshot(function(){return{F:F,ask:$("ask-input").value,tab:TAB}
 /* 내보내기에는 지금 걸러 둔 화면과 상관없이 전체 자료와 주소가 들어가게 한다 */
 addEventListener("claude:export",function(e){try{e.detail.setRows("#cats",ITEMS.map(function(it){return{"분류":catName(it.cat),"구분":it.sub,"제목":it.t,"설명":it.d,"대상":it.aud==="s"?"종사자":"환자·보호자, 종사자","건강 상태":it.cond.join(", "),"자료 형태":it.type,"주소":it.url||STATE_LABEL[it.st]}}))}catch(_){}});
 </script>
-<script src="words.js?v=1231b"></script>
-<script src="community.js?v=1231b"></script>
+<script src="words.js?v=1231c"></script>
+<script src="community.js?v=1231c"></script>
 </body>
 </html>

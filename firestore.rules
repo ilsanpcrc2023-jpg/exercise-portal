@@ -70,5 +70,17 @@ service cloud.firestore {
         && request.resource.data.data is string && request.resource.data.data.size() <= 400000;
       allow delete: if isAdmin() || (isMember() && resource.data.mid == mine().mid);
     }
+    // 도장 순위: 사람마다 한 장(도장 수와 인증 횟수). 자기 장만 고칠 수 있고, 관리자는 모두 고치고 지울 수 있다
+    match /ranks/{mid} {
+      allow read: if isMember();
+      allow create, update: if isAdmin()
+        || (isMember() && mid == mine().mid
+            && request.resource.data.keys().hasOnly(['name', 'deco', 'days', 'n', 'at'])
+            && request.resource.data.name == mine().name
+            && request.resource.data.days is int && request.resource.data.days >= 0 && request.resource.data.days <= 3700
+            && request.resource.data.n is int && request.resource.data.n >= request.resource.data.days && request.resource.data.n <= 100000
+            && request.resource.data.get('deco', '') is string && request.resource.data.get('deco', '').size() <= 40);
+      allow delete: if isAdmin() || (isMember() && mid == mine().mid);
+    }
   }
 }

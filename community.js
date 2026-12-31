@@ -11,19 +11,16 @@ var CFG={apiKey:"AIzaSyD1G9rrx-bpBptXWTNbumcy9AJwK9zPqdw",authDomain:"exercise-p
 var SDK="https://www.gstatic.com/firebasejs/10.12.2/";
 var CM_ON=true;  /* 모든 방문자에게 커뮤니티 입구를 보인다(2026-12-30 공개). false로 바꾸면 주소 끝에 ?community=1 을 붙였을 때만 보인다 */
 var PAGE=40;     /* 운동 인증 목록을 한 번에 불러오는 글 수 */
-var root=document.getElementById("cm"),sideBtn=document.getElementById("tab-cm"),headBtn=document.getElementById("cm-open");
-if(!root||!sideBtn)return;
+var root=document.getElementById("cm"),headBtn=document.getElementById("cm-open");
+if(!root||!headBtn)return;
 var C=window.CENTER||{tel:"031-931-4112",hours:"평일 오전 8시~오후 5시",addr:"경기 고양시 일산동구 일산로 135번길 4, 후앙프라자 3층"};
 var badWord=window.cmBadWord||function(){return null};
 
-/* 입구(머리줄 버튼, 오른쪽 세로 탭) 보이기 */
-if(CM_ON||/[?&]community=1/.test(location.search)){
-  sideBtn.hidden=false;
-  if(headBtn){headBtn.hidden=false;if(headBtn.parentNode)headBtn.parentNode.classList.add("has-cm")}
-}
-/* 머리줄 버튼 글자: 들어와 있으면 '커뮤니티', 아니면 '로그인 및 커뮤니티'. 이름은 기기에 적어 두지 않고 들어왔다는 표시만 남긴다 */
+/* 입구(탭 줄 오른쪽, QR 아래의 버튼) 보이기 */
+if(CM_ON||/[?&]community=1/.test(location.search))headBtn.hidden=false;
+/* 입구 버튼 글자: 들어와 있으면 '커뮤니티', 아니면 '로그인 및 커뮤니티'. 이름은 기기에 적어 두지 않고 들어왔다는 표시만 남긴다 */
 function headState(inn,save){
-  if(headBtn){var s=headBtn.querySelector(".cm-open-t");if(s)s.textContent=inn?"커뮤니티":"로그인 및 커뮤니티";headBtn.classList.toggle("in",!!inn)}
+  var s=headBtn.querySelector(".cm-open-t");if(s)s.textContent=inn?"커뮤니티":"로그인 및 커뮤니티";headBtn.classList.toggle("in",!!inn);
   if(save){try{if(inn)localStorage.setItem("cm-in","1");else localStorage.removeItem("cm-in")}catch(e){}}
 }
 try{headState(!!localStorage.getItem("cm-in"),false)}catch(e){}
@@ -52,12 +49,24 @@ function pad(n){return("0"+n).slice(-2)}
 function fmt(ms){if(!ms)return"방금";var d=new Date(ms);return(d.getMonth()+1)+"월 "+d.getDate()+"일 "+pad(d.getHours())+":"+pad(d.getMinutes())}
 function fmtRow(ms){if(!ms)return"방금";var d=new Date(ms);return d.toDateString()===new Date().toDateString()?"오늘 "+pad(d.getHours())+":"+pad(d.getMinutes()):(d.getMonth()+1)+"월 "+d.getDate()+"일"}
 function dayKey(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function hm(ms){if(!ms)return"방금";var d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())}
+function fmtDate(ms){var d=new Date(ms);return d.getFullYear()+". "+(d.getMonth()+1)+". "+d.getDate()+"."}
+/* 날짜 칸 제목: 오늘·어제는 앞에 따로 적고, 올해가 아니면 연도도 적는다 */
+function dayHead(d){
+  var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),d0=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),gap=Math.round((t0-d0)/864e5);
+  return{tag:gap===0?"오늘":gap===1?"어제":"",text:(d.getFullYear()!==now.getFullYear()?d.getFullYear()+"년 ":"")+(d.getMonth()+1)+"월 "+d.getDate()+"일 "+"일월화수목금토".charAt(d.getDay())+"요일"};
+}
+/* 도장 수(운동 인증을 남긴 날 수)와 인증 횟수를 센다. 하루에 여러 번 올려도 도장은 1개 */
+function stampsOf(list){var has={},d=0,n=0;list.forEach(function(p){if(p.type!=="cert")return;n++;var k=dayKey(new Date(p.at||Date.now()));if(!has[k]){has[k]=1;d++}});return{days:d,n:n}}
 function shown(p){return p.name+(p.deco?" "+p.deco:"")}
 function clip(s,n){var a=Array.from(String(s||""));return a.length>n?a.slice(0,n).join("")+"…":a.join("")}
 function titleOf(p){if(p.title)return p.title;var t=String(p.text||"").trim().split("\n")[0];return t?clip(t,40):p.type==="cert"?"오늘 운동했어요!":"(제목 없음)"}
 var ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function rnd(n){var a=new Uint32Array(n),s="";crypto.getRandomValues(a);for(var i=0;i<n;i++)s+=ALPHA[a[i]%ALPHA.length];return s}
 function normCode(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+/* 참여자 코드는 숫자 8자리(맨 앞은 1~9: 엑셀에 적어 두어도 앞의 0이 사라지지 않게). 네 자리씩 띄워 보인다 */
+function digits(n){var a=new Uint32Array(n),s="";crypto.getRandomValues(a);for(var i=0;i<n;i++)s+=i?a[i]%10:1+a[i]%9;return s}
+function fmtCode(c){return /^\d{8}$/.test(c)?c.slice(0,4)+" "+c.slice(4):c}
 /* 이름 동그라미: 이름 끝 두 글자, 사람마다 정해진 색 */
 function avatar(p,cls){var a=Array.from(String(p.name||"").replace(/\s/g,"")),h=0,i,s=String(p.mid||p.name||"");for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
   return el("span",{"class":"cm-av c"+(h%8)+(cls?" "+cls:""),"aria-hidden":"true",text:(a.length>=3?a.slice(-2):a).join("")})}
@@ -73,6 +82,7 @@ function fireDB(){
   }
   function ms(t){return t&&t.toMillis?t.toMillis():0}
   function post(d){var x=d.data();return{id:d.id,mid:x.mid,name:x.name,deco:x.deco||"",type:x.type,title:x.title||"",text:x.text||"",hasPhoto:!!x.hasPhoto,likes:x.likes||[],nc:x.nc||0,reported:!!x.reported,at:ms(x.at),edited:ms(x.editedAt)}}
+  function rk(d){var x=d.data();return{mid:d.id,name:String(x.name||""),deco:x.deco||"",days:+x.days||0,n:+x.n||0}}
   function where(field,value){return F.getDocs(F.query(F.collection(db,"posts"),F.where(field,"==",value))).then(function(s){return s.docs.map(post)})}
   function readMe(){
     var u=auth.currentUser;if(!u)return Promise.resolve(null);
@@ -119,11 +129,29 @@ function fireDB(){
     comments:function(id){return F.getDocs(F.query(F.collection(db,"posts",id,"comments"),F.orderBy("at","asc"))).then(function(s){return s.docs.map(function(d){var x=d.data();return{id:d.id,mid:x.mid,name:x.name,deco:x.deco||"",text:x.text,at:ms(x.at)}})})},
     addComment:function(id,text){return F.addDoc(F.collection(db,"posts",id,"comments"),{mid:me.mid,name:me.name,deco:me.deco,text:text,at:F.serverTimestamp()}).then(function(){return F.updateDoc(F.doc(db,"posts",id),{nc:F.increment(1)})})},
     delComment:function(id,cid){return F.deleteDoc(F.doc(db,"posts",id,"comments",cid)).then(function(){return F.updateDoc(F.doc(db,"posts",id),{nc:F.increment(-1)})})},
-    codes:function(){return F.getDocs(F.collection(db,"codes")).then(function(s){return s.docs.map(function(d){var x=d.data();return{code:d.id,mid:x.mid,name:x.name,role:x.role||"member",used:!!x.uid,disabled:x.disabled===true}})})},
-    addCode:function(name,role){var code=rnd(8);return F.setDoc(F.doc(db,"codes",code),{name:name,role:role==="admin"?"admin":"member",mid:rnd(12),disabled:false}).then(function(){return code})},
+    codes:function(){return F.getDocs(F.collection(db,"codes")).then(function(s){return s.docs.map(function(d){var x=d.data();return{code:d.id,mid:x.mid,name:String(x.name||""),deco:x.deco||"",role:x.role||"member",used:!!x.uid,disabled:x.disabled===true,at:ms(x.at)}})})},
+    /* 참여자 코드는 숫자 8자리, 관리자 코드는 권한이 커서 영문+숫자 8자리 그대로. 만든 날(at)을 함께 적는다.
+       이미 있는 코드와 겹치면 다시 뽑는다(겹친 채 저장하면 다른 분의 코드를 덮어쓰게 된다) */
+    addCode:function(name,role){
+      var admin=role==="admin";
+      function make(left){
+        var code=admin?rnd(8):digits(8),ref=F.doc(db,"codes",code);
+        return F.getDoc(ref).then(function(s){
+          if(s.exists()){if(left>0)return make(left-1);throw new Error("busy")}
+          return F.setDoc(ref,{name:name,role:admin?"admin":"member",mid:rnd(12),disabled:false,at:F.serverTimestamp()}).then(function(){return code});
+        });
+      }
+      return make(5);
+    },
     setDisabled:function(code,on){return F.updateDoc(F.doc(db,"codes",code),{disabled:!!on})},
     /* 코드 삭제: 그 코드로는 다시 들어올 수 없다. 그 사람이 쓴 글과 댓글은 건드리지 않는다 */
-    delCode:function(code){return F.deleteDoc(F.doc(db,"codes",code))}
+    delCode:function(code){return F.deleteDoc(F.doc(db,"codes",code))},
+    allPosts:function(){return F.getDocs(F.collection(db,"posts")).then(function(s){return s.docs.map(post)})}, /* 글 전부(관리 화면의 사람별 집계에 쓴다) */
+    /* 도장 순위: 사람마다 한 장 ranks/{mid} = {name, deco, days(도장 수), n(인증 횟수)} */
+    rank:function(){return F.getDoc(F.doc(db,"ranks",me.mid)).then(function(s){return s.exists()?rk(s):null})},
+    ranks:function(){return F.getDocs(F.collection(db,"ranks")).then(function(s){return s.docs.map(rk)})},
+    setRank:function(mid,r){return F.setDoc(F.doc(db,"ranks",mid),{name:r.name,deco:r.deco||"",days:r.days,n:r.n,at:F.serverTimestamp()})},
+    delRank:function(mid){return F.deleteDoc(F.doc(db,"ranks",mid))}
   };
 }
 var DB=window.CM_MOCK||fireDB(); /* 시험할 때는 CM_MOCK(같은 모양의 가짜 저장소)을 끼운다 */
@@ -176,16 +204,87 @@ function loadTab(sub,force){
   old=byId(t.items);
   if(sub==="cert"){ /* 다 읽은 뒤에 한 번에 바꿔 끼운다(읽는 동안에도 보던 목록이 그대로 있게) */
     n={items:[],cur:null,end:false};
-    return certFill(n,8,3,old).then(function(){t.items=n.items;t.cur=n.cur;t.end=n.end;t.ok=true;t.at=Date.now()});
+    return Promise.all([certFill(n,8,3,old).then(function(){t.items=n.items;t.cur=n.cur;t.end=n.end;t.ok=true;t.at=Date.now()}),loadRanks(true)]);
   }
   return DB.byType(sub).then(function(r){t.items=r.map(function(p){return keep(old,p)});t.ok=true;t.at=Date.now()});
 }
 function loadMine(){return DB.mine().then(function(m){MINE=m}).catch(function(e){console.error(e);MINE=null})}
-function reload(){return Promise.all([loadTab(SUB,true),loadMine()])}
+function reload(){return Promise.all([loadTab(SUB,true),loadMine()]).then(function(r){syncRank();return r})}
 /* 방금 올린 글은 다시 불러오지 않고 목록 맨 위에 끼워 넣는다 */
 function addLocal(id,p){
   var x={id:id,mid:ME.mid,name:ME.name,deco:ME.deco,type:p.type,title:p.title||"",text:p.text||"",hasPhoto:!!p.photo,likes:[],nc:0,reported:false,at:Date.now(),edited:0};
   if(L[p.type].ok)L[p.type].items.unshift(x);if(MINE)MINE.push(x);
+  if(p.type==="cert")syncRank();
+}
+
+/* ---------- 도장 순위 ----------
+   사람마다 한 장(ranks/{mid})에 도장 수를 적어 두고, 순위를 볼 때는 이 장들만 읽는다(인증 글을 모두 읽지 않아도 되게).
+   내 장은 내 기기가 내 글을 세어 맞춰 두고(syncRank), 관리 화면을 열면 실제 글 기준으로 모두 다시 맞춘다(adminView).
+   저장소 규칙에 ranks가 아직 없으면(permission-denied) 순위 칸을 숨기고 더 묻지 않는다. */
+function freshRK(){return{items:null,at:0,off:false,fail:false,me:undefined,open:false,q:null}}
+var RK=freshRK(),RANK_TOP=3; /* 접어 둔 순위 칸에 보이는 줄 수 */
+function denied(e){return !!e&&e.code==="permission-denied"}
+function sameRank(a,b){return !!a&&!!b&&a.name===b.name&&(a.deco||"")===(b.deco||"")&&a.days===b.days&&a.n===b.n}
+function mineRank(){var s=stampsOf(MINE);return{mid:ME.mid,name:ME.name,deco:ME.deco||"",days:s.days,n:s.n}}
+/* 화면의 순위에서 내 줄은 언제나 내 글을 센 값으로 보인다(방금 올린 인증이 바로 반영되게) */
+function patchMine(){if(!RK.items||!MINE||!ME)return;RK.items=RK.items.filter(function(r){return r.mid!==ME.mid});RK.items.push(mineRank())}
+function loadRanks(force){
+  if(RK.off||!ME)return Promise.resolve();
+  if(RK.items&&!force&&Date.now()-RK.at<=STALE)return Promise.resolve();
+  var who=ME.mid;
+  return DB.ranks().then(function(list){
+    if(!ME||ME.mid!==who)return;
+    if(RK.me===undefined){RK.me=null;list.forEach(function(r){if(r.mid===who)RK.me=r})} /* 내 장을 따로 읽지 않아도 되게 */
+    RK.items=list;RK.at=Date.now();RK.fail=false;patchMine();
+  }).catch(function(e){if(denied(e)){RK.off=true;RK.items=null}else{RK.fail=true;console.error(e)}});
+}
+/* 내 도장 수를 내 글에서 다시 세어 순위 장에 맞춘다. 화면에는 바로 반영하고 저장은 뒤에서 한다(차례대로 하나씩) */
+function syncRank(){
+  if(RK.off||!ME||!MINE)return;
+  var want=mineRank(),rk=RK;
+  patchMine();fillRank();
+  rk.q=(rk.q||Promise.resolve()).then(function(){
+    if(rk!==RK||rk.off||!ME||ME.mid!==want.mid)return;
+    return(rk.me===undefined?DB.rank().then(function(r){rk.me=r}):Promise.resolve()).then(function(){
+      if(sameRank(rk.me,want)||(!rk.me&&!want.n))return;
+      return DB.setRank(want.mid,want).then(function(){rk.me=want});
+    });
+  }).catch(function(e){if(denied(e)){rk.off=true;rk.items=null;if(rk===RK)fillRank()}else console.error(e)});
+}
+/* 도장이 1개 이상인 사람을 많은 순으로. 도장 수가 같으면 같은 순위(같은 순위 안에서는 내 줄을 먼저, 그다음 이름순) */
+function ranked(){
+  var a=(RK.items||[]).filter(function(r){return r.days>0}).sort(function(x,y){
+    return y.days-x.days||((y.mid===ME.mid)-(x.mid===ME.mid))||x.name.localeCompare(y.name,"ko")}),i;
+  for(i=0;i<a.length;i++)a[i].rank=i&&a[i].days===a[i-1].days?a[i-1].rank:i+1;
+  return a;
+}
+function rankBox(){var b=el("section",{"class":"cm-rank",id:"cm-rank","aria-labelledby":"cm-rank-h"});fillRank(b);return b}
+function fillRank(box){
+  box=box||document.getElementById("cm-rank");if(!box||!ME)return;box.textContent="";box.hidden=false;
+  var head=el("div",{"class":"cm-rank-head"},[el("h4",{id:"cm-rank-h",text:"도장 순위"}),el("span",{"class":"cm-rank-sub",text:"운동 인증을 남긴 날마다 도장이 1개씩 쌓여요"})]);
+  if(RK.off){ /* 저장소 규칙에 순위가 아직 없다: 참여자에게는 칸을 숨기고 관리자에게만 까닭을 알린다 */
+    if(ME.role!=="admin"){box.hidden=true;return}
+    box.appendChild(head);box.appendChild(el("p",{"class":"cm-note",text:"순위는 Firebase에 새 규칙을 게시한 뒤부터 보입니다. 그 전까지 이 칸은 참여자에게 보이지 않습니다."}));return;
+  }
+  box.appendChild(head);
+  if(!RK.items){box.appendChild(el("p",{"class":"cm-note",text:RK.fail?"순위를 불러오지 못했습니다. ‘새 글 확인’을 눌러 다시 불러와 주세요.":"순위를 불러오는 중입니다…"}));return}
+  var list=ranked(),top=list.length?list[0].days:0,show=RK.open?list:list.slice(0,RANK_TOP),mine=null,ol;
+  list.forEach(function(r){if(r.mid===ME.mid)mine=r});
+  if(!list.length){box.appendChild(el("p",{"class":"cm-rank-me",id:"cm-rank-me",text:"아직 도장을 받은 분이 없습니다. 오늘 운동하고 첫 번째 주인공이 되어 보세요."}));return}
+  ol=el("ol",{"class":"cm-ranks"});
+  show.forEach(function(r){
+    var me=r.mid===ME.mid;
+    ol.appendChild(el("li",{"class":"cm-rk"+(r.rank<=3?" pod":"")+(me?" me":"")},[
+      el("span",{"class":"cm-rk-n",text:r.rank+"위"}),avatar(r,"sm"),
+      el("span",{"class":"cm-rk-who"},[el("span",{"class":"cm-rk-name"},[el("b",{text:shown(r)}),me?el("span",{"class":"cm-chip me",text:"나"}):null]),
+        el("span",{"class":"cm-rk-bar","aria-hidden":"true"},[el("i",{style:"width:"+Math.max(4,Math.round(r.days/top*100))+"%"})])]),
+      el("span",{"class":"cm-rk-c",text:"도장 "+r.days+"개"})]));
+  });
+  box.appendChild(ol);
+  if(mine&&show.indexOf(mine)<0)box.appendChild(el("p",{"class":"cm-rank-me",id:"cm-rank-me",text:"나는 도장 "+mine.days+"개로 "+mine.rank+"위예요."}));
+  if(!mine&&MINE)box.appendChild(el("p",{"class":"cm-rank-me",id:"cm-rank-me",text:"아직 도장이 없어요. 오늘 운동하고 첫 도장을 받아 보세요."}));
+  if(list.length>RANK_TOP)box.appendChild(el("button",{type:"button","class":"cm-rank-all",id:"cm-rank-all","aria-expanded":RK.open?"true":"false",text:RK.open?"순위 접기":"순위 모두 보기 ("+list.length+"명)",on:{click:function(){
+    RK.open=!RK.open;fillRank();var b=document.getElementById("cm-rank-all");if(b)b.focus({preventScroll:true})}}}));
 }
 
 function start(){
@@ -240,7 +339,21 @@ function shortRule(){return el("p",{"class":"cm-cau1"},[icon("info"),el("span",n
 
 /* ---------- 들어가기 ---------- */
 function drawJoin(){
-  var code=el("input",{type:"text",id:"cm-code","class":"cm-in cm-codein",autocomplete:"off",autocapitalize:"characters",spellcheck:"false",maxlength:"16",placeholder:"ABCD2345","aria-describedby":"cm-msg"});
+  var code=el("input",{type:"text",id:"cm-code","class":"cm-in cm-codein",inputmode:"numeric",autocomplete:"off",autocapitalize:"characters",spellcheck:"false",maxlength:"16",placeholder:"1234 5678","aria-describedby":"cm-msg"});
+  /* 숫자 코드는 치는 대로 네 자리씩 띄워 보인다(받은 종이와 견주어 보기 쉽게). 영문이 섞인 코드는 건드리지 않는다 */
+  code.addEventListener("input",function(){
+    var v=code.value,d,f;if(!/^[\d\s]*$/.test(v))return;
+    d=v.replace(/\s/g,"");if(d.length>8)return;
+    f=d.length>4?d.slice(0,4)+" "+d.slice(4):d;
+    if(f!==v&&code.selectionStart===v.length)code.value=f;
+  });
+  /* 휴대폰에서는 숫자 자판이 먼저 뜬다. 영문이 든 코드(관리자 코드, 예전 코드)는 이 단추로 글자 자판을 연다 */
+  var abc=el("button",{type:"button","class":"cm-link cm-abc",id:"cm-abc","aria-pressed":"false",text:"코드에 영문이 있으면 여기를 눌러 주세요"});
+  abc.addEventListener("click",function(){
+    var on=code.getAttribute("inputmode")==="numeric";
+    code.setAttribute("inputmode",on?"text":"numeric");code.setAttribute("placeholder",on?"ABCD2345":"1234 5678");
+    abc.setAttribute("aria-pressed",on?"true":"false");abc.textContent=on?"숫자 자판으로 돌아가기":"코드에 영문이 있으면 여기를 눌러 주세요";code.focus();
+  });
   var agree=el("input",{type:"checkbox",id:"cm-agree"});
   var go=el("button",{type:"button","class":"btn cm-wide",id:"cm-join",text:"들어가기"});
   go.addEventListener("click",function(){
@@ -250,7 +363,7 @@ function drawJoin(){
     go.disabled=true;say("확인하는 중입니다…");
     DB.join(c).then(function(m){ME=m;MSG=null;headState(true,true);SUB="notice";VIEW={mode:"list"};L=fresh();REP=[];return reload().then(function(){draw();toPanel()})}).catch(function(e){
       go.disabled=false;var k=e&&e.message;
-      say(k==="nocode"?"없는 참여 코드입니다. 글자를 다시 확인해 주세요.":k==="disabled"?"지금은 쓸 수 없는 코드입니다. 센터에 문의해 주세요.":"연결하지 못했습니다. 잠시 뒤 다시 해 보세요.",true);
+      say(k==="nocode"?"없는 참여 코드입니다. 코드를 다시 확인해 주세요.":k==="disabled"?"지금은 쓸 수 없는 코드입니다. 센터에 문의해 주세요.":"연결하지 못했습니다. 잠시 뒤 다시 해 보세요.",true);
       if(k!=="nocode"&&k!=="disabled")console.error(e);
     });
   });
@@ -262,7 +375,7 @@ function drawJoin(){
       el("li",null,[el("span",{"class":"cm-fi"},[icon("stamp")]),"운동하고 도장 받기"]),
       el("li",null,[el("span",{"class":"cm-fi"},[icon("chat")]),"운동 이야기 나누기"]),
       el("li",null,[el("span",{"class":"cm-fi"},[icon("megaphone")]),"센터 소식 받기"])]),
-    el("label",{"for":"cm-code","class":"cm-lab",text:"센터에서 받은 참여 코드"}),code,
+    el("label",{"for":"cm-code","class":"cm-lab",text:"센터에서 받은 참여 코드"}),code,abc,
     el("div",{"class":"cm-agree"},[agree,el("label",{"for":"cm-agree"},[
       el("b",{text:"개인정보 수집·이용 안내 "}),
       el("span",{text:"커뮤니티에서는 센터에 등록된 이름, 직접 쓴 글과 댓글, 운동 인증 사진을 저장합니다. "}),
@@ -297,7 +410,7 @@ function hello(){
   open.addEventListener("click",function(){var o=box.hidden;box.hidden=!o;open.setAttribute("aria-expanded",o?"true":"false");if(o)inp.focus()});
   function save(){
     var v=Array.from(inp.value.trim()).slice(0,10).join("");if(rough(note,[v]))return;
-    DB.setDeco(v).then(function(){ME.deco=v;MSG=null;draw()}).catch(function(e){fail(e,note)});
+    DB.setDeco(v).then(function(){ME.deco=v;MSG=null;syncRank();draw()}).catch(function(e){fail(e,note)});
   }
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")save()});
   box.appendChild(el("p",{"class":"cm-note",text:"이름 뒤에 붙일 이모티콘이나 한마디를 정해 보세요. 10자까지 됩니다."}));
@@ -308,7 +421,7 @@ function hello(){
     el("h2",{id:"cm-h",tabindex:"-1","class":"cm-title",text:"커뮤니티"}),
     el("p",{"class":"cm-greet"},[avatar(ME,"lg"),el("span",null,[el("b",{id:"cm-name",text:shown(ME)})," 님, 반가워요"])]),
     el("div",{"class":"cm-meacts"},[open,el("button",{type:"button","class":"cm-chipbtn",text:"나가기",on:{click:function(){
-      if(confirm("이 기기에서 나갑니다. 다시 들어오려면 참여 코드가 필요합니다."))DB.leave().then(function(){ME=null;MINE=null;L=fresh();REP=[];MSG=null;VIEW={mode:"list"};headState(false,true);draw()}).catch(fail)}}})]),
+      if(confirm("이 기기에서 나갑니다. 다시 들어오려면 참여 코드가 필요합니다."))DB.leave().then(function(){ME=null;MINE=null;L=fresh();RK=freshRK();REP=[];MSG=null;VIEW={mode:"list"};headState(false,true);draw()}).catch(fail)}}})]),
     box]);
 }
 /* 이번 주 운동 도장(월~일). 운동 인증을 남긴 날에 도장이 찍힌다 */
@@ -322,7 +435,7 @@ function stampCard(){
   return el("section",{"class":"cm-stampcard","aria-labelledby":"cm-sc-h"},[
     el("div",{"class":"cm-sc-head"},[el("h3",{id:"cm-sc-h",text:"이번 주 운동 도장"}),el("span",{id:"cm-week",text:n+"개"})]),
     el("ol",{"class":"cm-week"},days),
-    el("div",{"class":"cm-sc-foot"},[el("span",{id:"cm-count",text:"지금까지 운동 인증 "+certs.length+"회"}),
+    el("div",{"class":"cm-sc-foot"},[el("span",{id:"cm-count",text:"지금까지 모은 도장 "+stampsOf(certs).days+"개"}),
       todayOn?el("span",{"class":"cm-done",text:"오늘 도장을 받았어요"}):SUB==="cert"&&VIEW.mode==="list"?el("span",{"class":"cm-todo",text:"오늘 운동하고 도장을 받아 보세요"}):
       el("button",{type:"button","class":"cm-golink",id:"cm-gocert",text:"오늘 도장 받으러 가기",on:{click:function(){setSub("cert");topOfMain()}}})])
   ]);
@@ -336,7 +449,7 @@ function listView(main){
     reload().then(function(){fillRows();drawStamp();say("새 글을 확인했습니다.")}).catch(fail).then(function(){b.disabled=false})}}},[icon("refresh"),"새 글 확인"]));
   if(SUB==="talk"||(SUB==="notice"&&admin))bar.appendChild(el("button",{type:"button","class":"btn sm",id:"cm-write",on:{click:openWrite}},[icon("pen"),SUB==="notice"?"공지 쓰기":"글쓰기"]));
   main.appendChild(bar);
-  if(SUB==="cert")main.appendChild(certBox());
+  if(SUB==="cert"){main.appendChild(rankBox());main.appendChild(certBox())}
   if(SUB==="talk")main.appendChild(shortRule());
   main.appendChild(box);fillRows(box);
 }
@@ -345,10 +458,12 @@ function listView(main){
 function fillRows(box,focusAt){
   box=box||document.getElementById("cm-list");if(!box||!ME||box.getAttribute("data-sub")!==SUB)return;
   var t=L[SUB],list=rowsOf(SUB),ul,rows;box.textContent="";
+  if(SUB==="cert")fillRank();
   if(!t.ok){box.appendChild(el("p",{"class":"cm-wait",text:"글을 불러오는 중입니다…"}));return}
-  if(!list.length){
-    box.appendChild(el("div",{"class":"cm-empty"},[el("span",{"class":"cm-empty-i"},[icon(SUB==="notice"?"megaphone":SUB==="cert"?"stamp":"chat")]),
-      el("p",{text:SUB==="notice"?"아직 공지가 없습니다.":SUB==="cert"?"아직 운동 인증이 없습니다. 첫 도장의 주인공이 되어 보세요.":"아직 글이 없습니다. 첫 글을 남겨 보세요."})]));
+  if(SUB==="cert")dayGroups(box,list,t.end);
+  else if(!list.length){
+    box.appendChild(el("div",{"class":"cm-empty"},[el("span",{"class":"cm-empty-i"},[icon(SUB==="notice"?"megaphone":"chat")]),
+      el("p",{text:SUB==="notice"?"아직 공지가 없습니다.":"아직 글이 없습니다. 첫 글을 남겨 보세요."})]));
   }else{
     ul=el("ul",{"class":"cm-rows","aria-labelledby":"cm-list-h"});list.forEach(function(p){ul.appendChild(rowItem(p))});box.appendChild(ul);
   }
@@ -357,8 +472,25 @@ function fillRows(box,focusAt){
     certFill(t,t.items.length+1,3).then(function(){fillRows(null,had)}).catch(function(e){b.disabled=false;fail(e)})}}}));
   if(focusAt!=null){rows=box.querySelectorAll(".cm-row");if(rows[focusAt])rows[focusAt].focus({preventScroll:true})}
 }
+/* 운동 인증은 날짜별 칸으로 나눈다. 오늘 칸은 인증이 없어도 맨 위에 둔다 */
+function dayGroups(box,list,complete){
+  var groups=[],g=null,today=dayKey(new Date());
+  list.forEach(function(p){var d=new Date(p.at||Date.now()),k=dayKey(d);if(!g||g.key!==k){g={key:k,date:d,items:[]};groups.push(g)}g.items.push(p)});
+  if(!groups.length||groups[0].key!==today)groups.unshift({key:today,date:new Date(),items:[]});
+  groups.forEach(function(g,i){
+    var h=dayHead(g.date),who={},n=0,id="cm-dh-"+i,ul,sec;
+    g.items.forEach(function(p){if(!who[p.mid]){who[p.mid]=1;n++}});
+    sec=el("section",{"class":"cm-dgroup"+(g.key===today?" today":""),"data-day":g.key,"aria-labelledby":id},[
+      el("h4",{"class":"cm-dh",id:id},[h.tag?el("span",{"class":"cm-dtag",text:h.tag}):null,el("span",{"class":"cm-ddate",text:h.text}),
+        /* 맨 아래 칸은 아직 불러오지 않은 글이 더 있을 수 있어서 사람 수를 적지 않는다 */
+        g.items.length&&(complete||i<groups.length-1)?el("span",{"class":"cm-dn",text:n+"명이 운동했어요"}):null])]);
+    if(g.items.length){ul=el("ul",{"class":"cm-rows","aria-labelledby":id});g.items.forEach(function(p){ul.appendChild(rowItem(p,true))});sec.appendChild(ul)}
+    else sec.appendChild(el("p",{"class":"cm-dnone",text:"오늘은 아직 운동 인증이 없습니다. 첫 도장의 주인공이 되어 보세요."}));
+    box.appendChild(sec);
+  });
+}
 function drawStamp(){var c=root.querySelector(".cm-stampcard");if(c&&ME)c.parentNode.replaceChild(stampCard(),c)}
-function rowItem(p){
+function rowItem(p,timeOnly){ /* timeOnly: 날짜 칸 안에서는 날짜 대신 시각만 적는다 */
   var isNew=p.at&&Date.now()-p.at<864e5,cnt=el("span",{"class":"cm-rc"});
   if(p.likes.length)cnt.appendChild(el("span",{text:"👏 "+p.likes.length}));
   if(p.nc>0)cnt.appendChild(el("span",{text:"댓글 "+p.nc}));
@@ -367,7 +499,7 @@ function rowItem(p){
     el("span",{"class":"cm-rmain"},[
       el("span",{"class":"cm-rt"},[el("span",{"class":"cm-rtt",text:titleOf(p)}),
         p.hasPhoto?el("span",{"class":"cm-chip ph",text:"사진"}):null,isNew?el("span",{"class":"cm-chip new",text:"새 글"}):null,p.reported?el("span",{"class":"cm-chip flag",text:"신고됨"}):null]),
-      el("span",{"class":"cm-rm"},[el("span",{text:shown(p)}),el("span",{text:fmtRow(p.at)})])]),
+      el("span",{"class":"cm-rm"},[el("span",{text:shown(p)}),el("span",{text:timeOnly?hm(p.at):fmtRow(p.at)})])]),
     cnt]);
   return el("li",null,[b]);
 }
@@ -407,7 +539,7 @@ function readView(main,p){
   if(admin&&p.reported)acts.appendChild(el("button",{type:"button","class":"cm-act quiet",text:"다시 보이기",on:{click:function(){DB.report(p.id,false).then(function(){p.reported=false;REP=REP.filter(function(x){return x.id!==p.id});say("다시 보이게 했습니다.");draw()}).catch(fail)}}}));
   if(mine)acts.appendChild(el("button",{type:"button","class":"cm-act quiet",id:"cm-edit",text:"수정",on:{click:function(){openEdit(p.id)}}}));
   if(mine||admin)acts.appendChild(el("button",{type:"button","class":"cm-act quiet",text:"삭제",on:{click:function(){
-    if(confirm("이 글을 지웁니다. 되돌릴 수 없습니다."))DB.delPost(p.id).then(function(){forget(p.id);MSG={text:"글을 지웠습니다.",bad:false};FOCUS_ID=null;GO_TOP=true;goList()}).catch(fail)}}}));
+    if(confirm("이 글을 지웁니다. 되돌릴 수 없습니다."))DB.delPost(p.id).then(function(){forget(p.id);if(p.type==="cert"){if(mine)syncRank();else RK.at=0}MSG={text:"글을 지웠습니다.",bad:false};FOCUS_ID=null;GO_TOP=true;goList()}).catch(fail)}}}));
   art.appendChild(acts);
   if(p.type!=="notice"){var box=el("section",{"class":"cm-cmts","aria-label":"댓글"});art.appendChild(box);loadComments(p,box)}
   main.appendChild(art);
@@ -559,34 +691,93 @@ function certBox(){
 
 /* 관리(관리자만) */
 function adminView(main){
-  var name=el("input",{type:"text","class":"cm-in",id:"cm-newname",maxlength:"20","aria-label":"참여자 이름",placeholder:"참여자 실명"});
-  var asAdmin=el("input",{type:"checkbox",id:"cm-newadmin"}),add=el("button",{type:"button","class":"btn sm",id:"cm-addcode",text:"참여 코드 만들기"}),table=el("div",{"class":"cm-codes",id:"cm-codes"});
-  add.addEventListener("click",function(){
-    var n=name.value.trim();if(n.length<2){say("이름을 적어 주세요.",true);name.focus();return}
-    add.disabled=true;DB.addCode(n,asAdmin.checked?"admin":"member").then(function(code){name.value="";asAdmin.checked=false;say(n+" 님 코드: "+code);return fill()}).catch(fail).then(function(){add.disabled=false});
-  });
+  var name=el("input",{type:"text","class":"cm-in",id:"cm-newname",maxlength:"20",autocomplete:"off",enterkeyhint:"done","aria-label":"참여자 이름",placeholder:"참여자 실명"});
+  var asAdmin=el("input",{type:"checkbox",id:"cm-newadmin"}),add=el("button",{type:"submit","class":"btn sm",id:"cm-addcode",text:"참여 코드 만들기"});
+  var table=el("div",{"class":"cm-codes",id:"cm-codes"}),note=slot(),count=el("span",{"class":"cm-hn",id:"cm-ncodes"});
+  var hint=el("p",{"class":"cm-note cm-rkhint",id:"cm-rkhint",hidden:"",text:"도장 순위는 Firebase에 새 규칙을 게시한 뒤부터 보입니다. 그 전까지 순위 칸은 참여자에게 보이지 않습니다."});
+  var CODES=[],ST={},SAVED=null,making=false,FRESH=null; /* FRESH: 방금 만든 코드(목록에서 바로 찾을 수 있게 표시한다) */
+  function plain(x){return String(x||"").replace(/\s/g,"")}
+  /* 글에서 사람별로 센다: 운동 인증 횟수, 도장 수(인증을 남긴 날 수), 그 밖의 글 수, 첫 글을 올린 때 */
+  function stats(posts){
+    var m={};
+    posts.forEach(function(p){
+      var x=m[p.mid]||(m[p.mid]={cert:0,days:0,posts:0,first:0,has:{}}),k;
+      if(p.type==="cert"){x.cert++;k=dayKey(new Date(p.at||Date.now()));if(!x.has[k]){x.has[k]=1;x.days++}}else x.posts++;
+      if(p.at&&(!x.first||p.at<x.first))x.first=p.at;
+    });
+    return m;
+  }
+  function row(c){
+    var x=ST[c.mid]||{cert:0,days:0,posts:0,first:0};
+    return el("div",{"class":"cm-code"+(c.disabled?" off":"")},[avatar(c,"sm"),el("b",{text:c.name+(c.role==="admin"?" (관리자)":"")}),el("code",{text:fmtCode(c.code)}),
+      el("span",{"class":"cm-chip "+(c.disabled?"flag":c.used?"ok":"idle"),text:c.disabled?"막힘":c.used?"사용 중":"아직 안 들어옴"}),
+      c.code===FRESH?el("span",{"class":"cm-chip new",text:"방금 만듦"}):null,
+      /* 내 코드는 막거나 삭제할 수 없다(스스로 못 들어오게 되는 일을 막는다) */
+      c.code===ME.code?null:el("span",{"class":"cm-cacts"},[
+        el("button",{type:"button","class":"cm-link",text:c.disabled?"다시 열기":"막기",on:{click:function(){DB.setDisabled(c.code,!c.disabled).then(fill).catch(fail)}}}),
+        el("button",{type:"button","class":"cm-link del",text:"삭제",on:{click:function(){
+          if(!confirm(c.name+" 님의 코드를 삭제합니다. 되돌릴 수 없습니다.\n이 코드로는 다시 들어올 수 없고, 그동안 쓴 글은 그대로 남습니다."))return;
+          DB.delCode(c.code).then(function(){say(c.name+" 님 코드를 삭제했습니다.");return fill()}).catch(fail);
+        }}})]),
+      /* 시작일은 코드를 만든 날. 날짜를 적기 전에 만든 예전 코드는 첫 글을 올린 날을 대신 보인다 */
+      el("span",{"class":"cm-cstat"},[el("span",{"class":"cm-ccnt",text:"운동 인증 "+x.cert+"회"}),el("span",{text:"도장 "+x.days+"개"}),el("span",{text:"글 "+x.posts+"개"}),
+        el("span",{"class":"cm-cwhen",text:c.at?"시작일 "+fmtDate(c.at):x.first?"첫 글 "+fmtDate(x.first):"시작일 기록 없음"})])]);
+  }
+  /* 순위 장을 실제 글 기준으로 다시 맞춘다: 쓰고 있는 코드마다 한 장, 지웠거나 막은 코드의 장은 지운다 */
+  function syncAll(){
+    if(!SAVED)return Promise.resolve();
+    var jobs=[],live={};
+    CODES.forEach(function(c){
+      if(c.disabled)return;live[c.mid]=1;
+      var x=ST[c.mid]||{cert:0,days:0},want={mid:c.mid,name:c.name,deco:c.deco||"",days:x.days,n:x.cert},cur=SAVED[c.mid];
+      if(sameRank(cur,want)||(!cur&&!want.n))return;
+      jobs.push(DB.setRank(c.mid,want).then(function(){SAVED[c.mid]=want}));
+    });
+    Object.keys(SAVED).forEach(function(mid){if(!live[mid])jobs.push(DB.delRank(mid).then(function(){delete SAVED[mid]}))});
+    if(!jobs.length)return Promise.resolve();
+    return Promise.all(jobs).then(function(){RK.at=0;if(SAVED[ME.mid])RK.me=SAVED[ME.mid]}).catch(function(e){console.error(e)});
+  }
   function fill(){
-    return Promise.all([DB.codes(),DB.byType("cert")]).then(function(r){
-      var cnt={};r[1].forEach(function(p){cnt[p.mid]=(cnt[p.mid]||0)+1});table.textContent="";
-      r[0].sort(function(a,b){return a.name.localeCompare(b.name,"ko")}).forEach(function(c){
-        table.appendChild(el("div",{"class":"cm-code"+(c.disabled?" off":"")},[avatar(c,"sm"),el("b",{text:c.name+(c.role==="admin"?" (관리자)":"")}),el("code",{text:c.code}),
-          el("span",{"class":"cm-chip "+(c.disabled?"flag":c.used?"ok":"idle"),text:c.disabled?"막힘":c.used?"사용 중":"아직 안 들어옴"}),el("span",{"class":"cm-ccnt",text:"운동 인증 "+(cnt[c.mid]||0)+"회"}),
-          /* 내 코드는 막거나 삭제할 수 없다(스스로 못 들어오게 되는 일을 막는다) */
-          c.code===ME.code?null:el("span",{"class":"cm-cacts"},[
-            el("button",{type:"button","class":"cm-link",text:c.disabled?"다시 열기":"막기",on:{click:function(){DB.setDisabled(c.code,!c.disabled).then(fill).catch(fail)}}}),
-            el("button",{type:"button","class":"cm-link del",text:"삭제",on:{click:function(){
-              if(!confirm(c.name+" 님의 코드를 삭제합니다. 되돌릴 수 없습니다.\n이 코드로는 다시 들어올 수 없고, 그동안 쓴 글은 그대로 남습니다."))return;
-              DB.delCode(c.code).then(function(){say(c.name+" 님 코드를 삭제했습니다.");return fill()}).catch(fail);
-            }}})])]));
-      });
-      if(!r[0].length)table.appendChild(el("p",{"class":"cm-note",text:"아직 만든 코드가 없습니다."}));
+    return DB.codes().then(function(list){
+      CODES=list.sort(function(a,b){return a.name.localeCompare(b.name,"ko")||(a.code<b.code?-1:1)});
+      table.textContent="";CODES.forEach(function(c){table.appendChild(row(c))});
+      if(!CODES.length)table.appendChild(el("p",{"class":"cm-note",text:"아직 만든 코드가 없습니다."}));
+      count.textContent=CODES.length?CODES.length+"명":"";
+      add.disabled=making;
+      return syncAll();
     });
   }
-  main.appendChild(el("div",{"class":"cm-box"},[el("h3",{text:"참여 코드 만들기"}),el("p",{"class":"cm-note",text:"이름을 넣으면 그분만 쓰는 코드가 나옵니다. 코드는 본인에게만 전해 주세요. 코드가 다른 사람에게 알려졌으면 ‘막기’를 누르고 새로 만들어 드리면 됩니다. 잘못 만들었거나 더는 쓰지 않는 코드는 ‘삭제’로 지울 수 있습니다."}),
-    el("div",{"class":"cm-crow"},[name,add]),el("div",{"class":"cm-agree"},[asAdmin,el("label",{"for":"cm-newadmin",text:"관리자 코드로 만들기 (센터 직원용)"})])]));
-  main.appendChild(el("div",{"class":"cm-box"},[el("h3",{text:"참여자와 코드"}),table]));
+  function make(){
+    var n=name.value.trim().replace(/\s+/g," "),same;
+    if(making)return;
+    if(Array.from(n).length<2){say("이름을 적어 주세요.",true,note);name.focus();return}
+    /* 같은 이름을 쓰는 코드가 이미 있으면 만들지 않는다(막아 둔 코드는 세지 않는다: 코드를 새로 내어 드리는 경우) */
+    same=CODES.filter(function(c){return !c.disabled&&plain(c.name)===plain(n)})[0];
+    if(same){say("‘"+same.name+"’ 님 코드가 이미 있습니다. 같은 이름의 다른 분이면 이름 뒤에 구분할 표시를 붙여서 만들어 주세요. 예) "+n+"A, "+n+"(○○의원)",true,note);name.focus();return}
+    making=true;add.disabled=true;say("",false,note);
+    DB.addCode(n,asAdmin.checked?"admin":"member").then(function(code){
+      name.value="";asAdmin.checked=false;FRESH=code;say(n+" 님 코드: "+fmtCode(code),false,note);return fill();
+    }).catch(function(e){if(e&&e.message==="busy"){console.error(e);say("코드를 만들지 못했습니다. 한 번 더 눌러 주세요.",true,note)}else fail(e,note)}).then(function(){making=false;add.disabled=false;name.focus()});
+  }
+  /* 이름 칸에서 엔터를 눌러도 만들어지게 폼으로 묶는다(한글을 치던 중에 엔터를 눌러도 한 번만 만들어진다) */
+  var form=el("form",{"class":"cm-crow",id:"cm-codeform",novalidate:""},[name,add]);
+  form.addEventListener("submit",function(e){e.preventDefault();make()});
+  add.disabled=true; /* 참여자 목록을 불러온 뒤에 켠다(같은 이름이 있는지 견줄 수 있게) */
+  main.appendChild(el("div",{"class":"cm-box"},[el("h3",{text:"참여 코드 만들기"}),
+    el("ul",{"class":"cm-tips"},[
+      el("li",{text:"이름을 적고 엔터를 치거나 단추를 누르면 그분만 쓰는 숫자 8자리 코드가 나옵니다."}),
+      el("li",{text:"같은 이름이 이미 있으면 이름 뒤에 표시를 붙여 구분해 주세요. 예) 김영희A"}),
+      el("li",{text:"코드는 본인에게만 전해 주세요. 다른 사람에게 알려졌으면 ‘막기’를 누르고 새로 만들어 드리면 됩니다."}),
+      el("li",{text:"잘못 만들었거나 더는 쓰지 않는 코드는 ‘삭제’로 지울 수 있습니다."})]),
+    form,note,el("div",{"class":"cm-agree"},[asAdmin,el("label",{"for":"cm-newadmin",text:"관리자 코드로 만들기 (센터 직원용, 영문과 숫자가 섞인 코드)"})])]));
+  main.appendChild(el("div",{"class":"cm-box"},[el("h3",null,["참여자와 코드 ",count]),hint,table]));
   var rep=el("div",{id:"cm-rep"});main.appendChild(rep);fillRep(rep);
-  fill().catch(fail);
+  /* 글 전부를 한 번 읽어 사람별로 세고, 저장된 순위 장도 읽어 둔다 */
+  Promise.all([DB.allPosts(),RK.off?null:DB.ranks().catch(function(e){if(denied(e)){RK.off=true;return null}throw e})]).then(function(r){
+    ST=stats(r[0]);hint.hidden=!RK.off;
+    if(r[1]){SAVED={};r[1].forEach(function(x){SAVED[x.mid]=x})}
+    return fill();
+  }).catch(fail);
 }
 function fillRep(box){
   box=box||document.getElementById("cm-rep");if(!box)return;box.textContent="";
