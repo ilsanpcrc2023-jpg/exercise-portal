@@ -24,7 +24,7 @@ a{color:var(--navy)}
 @media (max-width:640px){.wrap{padding:0 16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="community.css?v=1231c">
+<link rel="stylesheet" href="community.css?v=1231d">
 </head>
 <body>
 
@@ -1481,7 +1481,7 @@ if(hot){try{hot.snapshot(function(){return{F:F,ask:$("ask-input").value,tab:TAB}
 /* 내보내기에는 지금 걸러 둔 화면과 상관없이 전체 자료와 주소가 들어가게 한다 */
 addEventListener("claude:export",function(e){try{e.detail.setRows("#cats",ITEMS.map(function(it){return{"분류":catName(it.cat),"구분":it.sub,"제목":it.t,"설명":it.d,"대상":it.aud==="s"?"종사자":"환자·보호자, 종사자","건강 상태":it.cond.join(", "),"자료 형태":it.type,"주소":it.url||STATE_LABEL[it.st]}}))}catch(_){}});
 </script>
-<script src="words.js?v=1231c"></script>
-<script src="community.js?v=1231c"></script>
+<script src="words.js?v=1231d"></script>
+<script src="community.js?v=1231d"></script>
 </body>
 </html>

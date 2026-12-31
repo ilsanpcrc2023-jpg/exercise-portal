@@ -697,7 +697,8 @@ function adminView(main){
   var hint=el("p",{"class":"cm-note cm-rkhint",id:"cm-rkhint",hidden:"",text:"도장 순위는 Firebase에 새 규칙을 게시한 뒤부터 보입니다. 그 전까지 순위 칸은 참여자에게 보이지 않습니다."});
   var CODES=[],ST={},SAVED=null,making=false,FRESH=null; /* FRESH: 방금 만든 코드(목록에서 바로 찾을 수 있게 표시한다) */
   function plain(x){return String(x||"").replace(/\s/g,"")}
-  /* 글에서 사람별로 센다: 운동 인증 횟수, 도장 수(인증을 남긴 날 수), 그 밖의 글 수, 첫 글을 올린 때 */
+  /* 글에서 사람별로 센다: 도장 수(운동 인증을 남긴 날 수), 그 밖의 글 수, 첫 글을 올린 때.
+     인증 횟수(cert)는 화면에 보이지 않고 순위 장을 맞출 때만 쓴다(하루에 여러 번 올리면 횟수만 늘어 헷갈린다) */
   function stats(posts){
     var m={};
     posts.forEach(function(p){
@@ -720,7 +721,7 @@ function adminView(main){
           DB.delCode(c.code).then(function(){say(c.name+" 님 코드를 삭제했습니다.");return fill()}).catch(fail);
         }}})]),
       /* 시작일은 코드를 만든 날. 날짜를 적기 전에 만든 예전 코드는 첫 글을 올린 날을 대신 보인다 */
-      el("span",{"class":"cm-cstat"},[el("span",{"class":"cm-ccnt",text:"운동 인증 "+x.cert+"회"}),el("span",{text:"도장 "+x.days+"개"}),el("span",{text:"글 "+x.posts+"개"}),
+      el("span",{"class":"cm-cstat"},[el("span",{"class":"cm-ccnt",text:"도장 "+x.days+"개"}),el("span",{text:"글 "+x.posts+"개"}),
         el("span",{"class":"cm-cwhen",text:c.at?"시작일 "+fmtDate(c.at):x.first?"첫 글 "+fmtDate(x.first):"시작일 기록 없음"})])]);
   }
   /* 순위 장을 실제 글 기준으로 다시 맞춘다: 쓰고 있는 코드마다 한 장, 지웠거나 막은 코드의 장은 지운다 */
@@ -770,7 +771,8 @@ function adminView(main){
       el("li",{text:"코드는 본인에게만 전해 주세요. 다른 사람에게 알려졌으면 ‘막기’를 누르고 새로 만들어 드리면 됩니다."}),
       el("li",{text:"잘못 만들었거나 더는 쓰지 않는 코드는 ‘삭제’로 지울 수 있습니다."})]),
     form,note,el("div",{"class":"cm-agree"},[asAdmin,el("label",{"for":"cm-newadmin",text:"관리자 코드로 만들기 (센터 직원용, 영문과 숫자가 섞인 코드)"})])]));
-  main.appendChild(el("div",{"class":"cm-box"},[el("h3",null,["참여자와 코드 ",count]),hint,table]));
+  main.appendChild(el("div",{"class":"cm-box"},[el("h3",null,["참여자와 코드 ",count]),
+    el("p",{"class":"cm-note",id:"cm-statnote",text:"도장은 운동 인증을 남긴 날 수입니다. 하루에 여러 번 올려도 1개로 셉니다."}),hint,table]));
   var rep=el("div",{id:"cm-rep"});main.appendChild(rep);fillRep(rep);
   /* 글 전부를 한 번 읽어 사람별로 세고, 저장된 순위 장도 읽어 둔다 */
   Promise.all([DB.allPosts(),RK.off?null:DB.ranks().catch(function(e){if(denied(e)){RK.off=true;return null}throw e})]).then(function(r){
